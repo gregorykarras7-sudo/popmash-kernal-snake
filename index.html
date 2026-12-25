@@ -249,6 +249,14 @@ h1 .kernal-icon{width:.92em;height:.92em;vertical-align:-.12em}
 <canvas id="board" width="540" height="540" aria-label="Snake board"></canvas><div id="hurtFlash"></div>
 <div id="overlay" class="hidden">
 <h2 id="ovTitle">Paused</h2><p id="ovText"></p>
+<div id="ovLb" class="hidden" style="background:rgba(0,0,0,.45);border:2px solid var(--gold);border-radius:16px;padding:14px 16px;max-width:420px">
+<div id="ovLbAsk"><p style="font-weight:900;font-size:18px;margin:0 0 10px">🏆 Save your score to the leaderboard?</p>
+<button class="btn gold" id="ovLbYes" type="button">✅ Yes</button><button class="btn ghost" id="ovLbNo" type="button">No thanks</button></div>
+<div id="ovLbForm" class="hidden"><label style="display:block;font-weight:800;text-align:left">Username<br>
+<input id="ovLbName" maxlength="16" placeholder="e.g. PopcornPro" autocomplete="off" style="width:100%;box-sizing:border-box;padding:11px;border-radius:10px;border:1px solid #888;font-size:17px;margin:6px 0 10px"></label>
+<button class="btn gold" id="ovLbSave" type="button">🏆 Save to leaderboard</button></div>
+<p id="ovLbMsg" aria-live="polite" style="font-weight:800;margin:8px 0 0"></p>
+</div>
 <div><button class="btn gold" id="ovMain">▶ Keep going</button><button class="btn ghost" id="ovExit">🚪 Exit to Main Menu</button></div>
 </div>
 <div id="startOverlay" class="hidden">
@@ -918,10 +926,30 @@ function loop(){stopTimer();if(!G||!G.alive||paused||phase!=='playing')return;
   else if(ev==='die'){if(G.cause==='kernel'){sfx('hurt');burst('💔');hurtFx()}draw();hud();gameOver();return}
   draw();hud();loop();
  },tickMs(G))}
+var pendingWin=null;
 function showOverlay(title,text,mainLabel){$('ovTitle').textContent=title;
  $('ovText').textContent=text;$('ovMain').textContent=mainLabel;
+ pendingWin=null;$('ovLb').classList.add('hidden');
  $('overlay').classList.remove('hidden')}
-function hideOverlay(){$('overlay').classList.add('hidden')}
+function hideOverlay(){pendingWin=null;$('ovLb').classList.add('hidden');$('overlay').classList.add('hidden')}
+function askSaveWin(){pendingWin={id:G.id,score:Math.max(1,G.score),saved:false};
+ $('ovLb').classList.remove('hidden');
+ $('ovLbAsk').classList.remove('hidden');$('ovLbForm').classList.add('hidden');$('ovLbMsg').textContent='';
+ $('ovLbYes').onclick=function(){$('ovLbAsk').classList.add('hidden');$('ovLbForm').classList.remove('hidden');
+  var saved='';try{saved=(window.PopMashLeaderboard&&PopMashLeaderboard.username&&PopMashLeaderboard.username())||localStorage.getItem('popmash_lb_name')||''}catch(e){}
+  $('ovLbName').value=saved;$('ovLbMsg').textContent='';try{$('ovLbName').focus()}catch(e){}};
+ $('ovLbNo').onclick=function(){pendingWin=null;$('ovLbAsk').classList.add('hidden');
+  $('ovLbMsg').textContent='Okay — score not saved to the leaderboard.'};
+ $('ovLbSave').onclick=saveWinFromPrompt;
+ $('ovLbName').onkeydown=function(e){if(e.key==='Enter'){e.preventDefault();saveWinFromPrompt()}}}
+function saveWinFromPrompt(){if(!pendingWin||pendingWin.saved)return;
+ var api=window.PopMashLeaderboard;
+ if(!api||!api.saveWin){$('ovLbMsg').textContent='Leaderboard unavailable right now — try the 🏆 Community Leaderboard button below.';return}
+ var savedName=api.saveWin($('ovLbName').value,pendingWin.score,pendingWin.id);
+ if(!savedName){$('ovLbMsg').textContent='Pick a username (2+ characters) first.';try{$('ovLbName').focus()}catch(e){}return}
+ pendingWin.saved=true;$('ovLbForm').classList.add('hidden');
+ $('ovLbMsg').textContent='✅ Saved! You are on the leaderboard as '+savedName+'.';
+ if(api.refresh)setTimeout(api.refresh,1500)}
 function clearCountdown(){if(countTimer){clearInterval(countTimer);countTimer=null}}
 function showReady(text){phase='ready';paused=true;clearCountdown();stopTimer();setScreenLock(false); /* screen can move until you tap Start */
  $('countNum').textContent='🐍';$('countNum').classList.remove('pop');
@@ -962,18 +990,20 @@ function gameOver(){stopTimer();clearCountdown();phase='over';paused=false;setSc
  var won=!!G.won||G.cause==='win';
  var justUnlocked=won?recordLevelWin(G.difficulty):false;
  if(won){sfx('bonus');burst('🏆🐍🎉')}else{sfx('die');burst(isBest&&G.score>0?'🏆':'💀')}
- if(!G.lbRecorded){G.lbRecorded=true;
-  window.PopMashLeaderboard&&PopMashLeaderboard.record(won||G.score>=10,Math.max(1,G.score),G.id)}
+ if(!won&&!G.lbRecorded){G.lbRecorded=true;
+  window.PopMashLeaderboard&&PopMashLeaderboard.record(G.score>=10,Math.max(1,G.score),G.id)}
+ if(won)G.lbRecorded=true; /* win is only saved if they tap Yes in the prompt below */
  var diffLabel=DIFFS[G.difficulty]?DIFFS[G.difficulty].label:'';
  var cause=won?'🏆 You win! You ate enough popcorn on '+diffLabel+'!':
   G.cause==='wall'?'🧱 You hit the wall!':G.cause==='kernel'?'🌽 Raw corn! -1 point and took your last heart!':'🌀 You bit yourself!';
  status(cause+' Final score '+G.score+'.');
  showOverlay(won?'🏆 You win!':isBest&&G.score>0?'🏆 New best!':'💀 Game over',
   cause+' Score '+G.score+' · length '+G.snake.length+'/'+winLength(G)+' · '+heartsText()+' · '+diffLabel+' · best '+best+
-  (won?' · 🏆 leaderboard win!':G.score>=10?' · 🏆 10+ — leaderboard win!':'')+
+  (won?'':G.score>=10?' · 🏆 10+ — leaderboard win!':'')+
   (justUnlocked?' 🔥 EXTREME UNLOCKED! Beat Easy + Medium + Hard — Extreme is now open!':
    won&&G.difficulty!=='extreme'&&!extremeUnlocked()?' 🔒 Extreme progress: Easy '+(levelWins.easy?'✅':'⬜')+' Medium '+(levelWins.medium?'✅':'⬜')+' Hard '+(levelWins.hard?'✅':'⬜'):''),
   '🔁 Play again');
+ if(won)askSaveWin();
  syncHome()}
 function startRun(state){
  clearCountdown();stopTimer();
@@ -1457,7 +1487,16 @@ function refresh(){var list=wrap.querySelector("#pmlb-list");list.textContent="L
    return '<div style="display:flex;justify-content:space-between;padding:7px 9px;border-radius:9px;'+(me?"background:#3a2d7a;font-weight:800":"")+'">'+
    "<span>"+(i+1)+". "+r.name.replace(/</g,"&lt;")+(i===0?" 👑":" 🏆")+(me?" (you)":"")+"</span><span>"+r.wins+" wins · "+r.points+" pts</span></div>"}).join("")})}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
-window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refresh};
+function saveWin(name,points,eventId){var clean=cleanName(name);if(clean.length<2)return "";
+ S.name=clean;try{localStorage.setItem(NAMEKEY,clean)}catch(e){}
+ S.optIn=true;
+ if(eventId&&eventId!==S.lastEvent&&eventId!==lastEvent){lastEvent=eventId;lastAt=Date.now();S.lastEvent=eventId;
+  S.games=(S.games|0)+1;S.wins=(S.wins|0)+1;S.points=(S.points|0)+Math.max(1,Math.min(1000,points|0||100))}
+ save(S);
+ var ni=wrap.querySelector("#pmlb-name"),op=wrap.querySelector("#pmlb-opt");
+ if(ni)ni.value=clean;if(op)op.checked=true;
+ publish(false);renderMine();return clean}
+window.PopMashLeaderboard={record:record,saveWin:saveWin,username:function(){return S.name||""},state:function(){return S},refresh:refresh};
 })();
 </script>
 </script>
