@@ -1,4 +1,6 @@
-# PopMash Kernal Snake v1.5.4
+# PopMash Kernal Snake v1.5.5
+
+**v1.5.5:** 🔊 **Sound: ON/OFF master toggle** on the home screen — controls music + sound effects together (overrides the separate 🎵 Music / 🔊 Effects toggles, which keep their own settings), saved on this device, default ON at a comfortable volume (music/effects turned down — was loud). 🗣️ **Narrate fixed for Android phones** — tapping 🔊 Narrate in How to play / Welcome now speaks reliably (no cancel-before-speak, on-device voice preferred, shorter chunks, tap again to stop); Narrate speaks on tap even when master Sound is OFF.
 
 **v1.5.4:** 🚀 Launch build — **removed the Extreme test unlock** (the 5-tap on the locked 🔥 EXTREME button and the `?test=extreme` / `?unlock=extreme` URL unlock from v1.4.7) for clean public launch; Extreme now unlocks only by beating Easy + Medium + Hard, as intended. Version bumped everywhere (footer/APP_VERSION/support/manifest/service-worker cache) and local-test wording removed. Launch URL: https://kernalsnake.pages.dev/ (GoatCounter /kernalsnake/). Launch assets are text SVG wrappers with embedded optimized images (logo.svg / icon.svg / og-card.svg, like Battleship) so the text-only GitHub snapshot push carries them; binary logo.webp/icon PNGs/og-card.png stay local only, and index/manifest/service worker reference the .svg files.
 

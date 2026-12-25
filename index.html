@@ -158,8 +158,8 @@ h1 .kernal-icon{width:.92em;height:.92em;vertical-align:-.12em}
 </div>
 <p class="muted" id="bestLine"></p>
 <div class="row" style="margin-top:10px">
-<button class="btn small ghost" type="button" data-music-btn>🎵 Music: ON</button><button class="btn small ghost" type="button" data-music-track-btn>⏭️ Switch track</button>
-<button class="btn small ghost" id="soundBtn">🔊 Sound: ON</button>
+<button class="btn small gold" type="button" data-master-sound-btn aria-pressed="true">🔊 Sound: ON</button><button class="btn small ghost" type="button" data-music-btn>🎵 Music: ON</button><button class="btn small ghost" type="button" data-music-track-btn>⏭️ Switch track</button>
+<button class="btn small ghost" id="soundBtn">🔊 Effects: ON</button>
 <button class="btn small ghost" id="helpBtn">❓ How to play</button>
 </div>
 <div id="help" class="hidden muted" style="text-align:left;margin-top:12px">
@@ -280,7 +280,7 @@ h1 .kernal-icon{width:.92em;height:.92em;vertical-align:-.12em}
 <div class="card center"><div class="row">
 <button class="btn small ghost" id="homeBtn" type="button" aria-label="Back to main screen">⬅️ Back to Main Screen</button>
 <button class="btn small ghost" id="newBtn">🔁 New game</button>
-<button class="btn small ghost" type="button" data-music-btn>🎵 Music: ON</button><button class="btn small ghost" type="button" data-music-track-btn>⏭️ Switch track</button>
+<button class="btn small gold" type="button" data-master-sound-btn aria-pressed="true">🔊 Sound: ON</button><button class="btn small ghost" type="button" data-music-btn>🎵 Music: ON</button><button class="btn small ghost" type="button" data-music-track-btn>⏭️ Switch track</button>
 </div></div>
 </section>
 
@@ -292,12 +292,12 @@ h1 .kernal-icon{width:.92em;height:.92em;vertical-align:-.12em}
 <button type="button" data-pmf-suggest class="btn small gold">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Snake · a <a href="https://popmash.pages.dev/?src=kernalsnake">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.5.4</span></p>
+<p style="margin-top:10px">PopMash Kernal Snake · a <a href="https://popmash.pages.dev/?src=kernalsnake">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.5.5</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.5.4';
+var APP_VERSION='v1.5.5';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var GRID=18;
@@ -534,13 +534,13 @@ function recordLevelWin(diff){var was=extremeUnlocked();
  return !was&&extremeUnlocked()} /* true only on the win that unlocks Extreme */
 var soundOn=true;try{soundOn=localStorage.getItem('popmash_snake_sound')!=='off'}catch(e){}
 var actx=null;
-function sfx(kind){if(!soundOn)return;
+function sfx(kind){if(!soundOn||(window.PMMasterSound&&!PMMasterSound.isOn()))return;
  try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
   if(actx.state==='suspended')actx.resume();
   var t=actx.currentTime,notes={tap:[520],eat:[660,880],bonus:[880,1174,1568],hurt:[392,311,262],power:[523,659,784,1046],clear:[784,1046],die:[320,220,140],start:[523,659,784],count:[440]}[kind]||[520];
   notes.forEach(function(f,i){var o=actx.createOscillator(),g=actx.createGain();
    o.type=kind==='die'?'sawtooth':'sine';o.frequency.value=f;
-   g.gain.setValueAtTime(0.12,t+i*0.09);g.gain.exponentialRampToValueAtTime(0.001,t+i*0.09+0.16);
+   g.gain.setValueAtTime(0.08,t+i*0.09);g.gain.exponentialRampToValueAtTime(0.001,t+i*0.09+0.16);
    o.connect(g);g.connect(actx.destination);o.start(t+i*0.09);o.stop(t+i*0.09+0.18)});
  }catch(e){}}
 function burst(emoji){var b=$('burst');b.innerHTML='<span>'+emoji+'</span>';
@@ -1204,7 +1204,7 @@ document.addEventListener('visibilitychange',function(){
  if(phase==='counting'){showReady('⏸️ Countdown paused — tap Start when you are ready!');saveRun()}
  else if(phase==='playing')pauseGame()});
 $('helpBtn').onclick=function(){$('help').classList.toggle('hidden')};
-function syncSound(){$('soundBtn').textContent=soundOn?'🔊 Sound: ON':'🔇 Sound: OFF'}
+function syncSound(){$('soundBtn').textContent=soundOn?'🔊 Effects: ON':'🔇 Effects: OFF'}
 $('soundBtn').onclick=function(){soundOn=!soundOn;
  try{localStorage.setItem('popmash_snake_sound',soundOn?'on':'off')}catch(e){}
  syncSound();sfx('tap')};
@@ -1267,7 +1267,7 @@ function ensure(){
   if(ctx)return true;
   var AC=window.AudioContext||window.webkitAudioContext; if(!AC)return false;
   try{ctx=new AC();}catch(e){return false;}
-  master=ctx.createGain(); master.gain.value=0.95; master.connect(ctx.destination);
+  master=ctx.createGain(); master.gain.value=0.38; master.connect(ctx.destination);
   return true;
 }
 function note(freq,t,dur,vol,type){
@@ -1294,10 +1294,10 @@ function brush(t,vol){
 var MEL=[0,-1,2,-1,3,-1,2,1,0,-1,2,-1,1,-1,-1,-1];
 var ARP=[0,1,2,3,2,1,2,3,0,1,2,3,2,3,2,1];
 function tick(){
-  if(!on||!ctx||document.hidden)return;
+  if(!on||!ctx||document.hidden||(window.PMMasterSound&&!PMMasterSound.isOn()))return;
   if(ctx.state==='suspended'){if(ctx.resume)ctx.resume();return;}
   // Duck under any spoken narration so voice stays clear.
-  try{var duck=(window.speechSynthesis&&speechSynthesis.speaking)?0.22:0.95;
+  try{var duck=(window.speechSynthesis&&speechSynthesis.speaking)?0.09:0.38;
       master.gain.setTargetAtTime(duck,ctx.currentTime,0.25);}catch(e){}
   var tr=tracks[idx],bar=Math.floor(step/16)%tr.chords.length,pos=step%16;
   var chord=tr.chords[bar],t=ctx.currentTime+0.05;
@@ -1335,7 +1335,7 @@ function tick(){
   step++;
 }
 function start(){
-  if(!on||started)return;
+  if(!on||started||(window.PMMasterSound&&!PMMasterSound.isOn()))return;
   if(!ensure())return;
   started=true; startedAt=Date.now();
   var go=function(){if(!on||!started)return; tick();
@@ -1352,18 +1352,18 @@ function switchTrack(){ /* cycles tracks only (wraps) — never turns music off;
   if(on){stop();start();}
 }
 function cycle(){switchTrack();} /* back-compat alias: track-only now, no Off state */
-function unlock(){if(!on)return;
+function unlock(){if(!on||(window.PMMasterSound&&!PMMasterSound.isOn()))return;
   if(started&&ctx&&ctx.state==='suspended'&&ctx.resume)ctx.resume(); else start();}
 document.addEventListener('pointerdown',unlock);
 document.addEventListener('touchend',unlock);
 document.addEventListener('visibilitychange',function(){
   if(document.hidden){clearInterval(timer);timer=null;}
-  else if(on&&started&&!timer){tick();timer=setInterval(tick,tracks[idx].interval);}
+  else if(on&&started&&!timer&&!(window.PMMasterSound&&!PMMasterSound.isOn())){tick();timer=setInterval(tick,tracks[idx].interval);}
 });
 if(window.MutationObserver){
   new MutationObserver(function(){paint();}).observe(document.documentElement,{childList:true,subtree:true});
 }
-window.PopMashMusic={cycle:cycle,switchTrack:switchTrack,toggle:toggleMaster,toggleMaster:toggleMaster,label:label,trackLabel:trackLabel,isOn:function(){return on;},track:function(){return tracks[idx].name;}};
+window.PopMashMusic={cycle:cycle,switchTrack:switchTrack,toggle:toggleMaster,toggleMaster:toggleMaster,label:label,trackLabel:trackLabel,isOn:function(){return on;},applyMasterSound:function(){if(window.PMMasterSound&&!PMMasterSound.isOn())stop();else if(on)start();},track:function(){return tracks[idx].name;}};
 paint();
 })();
 </script>
@@ -1455,7 +1455,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 </script>
 </script>
 
-<!-- PopMash Support & Suggest popup v1.5.4 -->
+<!-- PopMash Support & Suggest popup v1.5.5 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1483,7 +1483,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Snake', VER='v1.5.4', EMAIL='popmashgames@gmail.com';
+ var APP='PopMash Kernal Snake', VER='v1.5.5', EMAIL='popmashgames@gmail.com';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -1729,17 +1729,54 @@ window.PMWelcome={open:open};
 </script>
 <!-- /PM-DONATE -->
 
+<!-- PM-MASTER-SOUND: 🔊 Sound: ON/OFF master toggle (home screen).
+     Governs background music + sound effects together and overrides the
+     separate 🎵 Music / 🔊 Effects toggles (those keep their own saved
+     settings and apply again when master is back ON). Persisted, default ON.
+     Narrate is NOT governed by this toggle: an explicit Narrate tap speaks. -->
+<script>
+(function(){
+if(window.PMMasterSound)return;
+var path=(location.pathname||'').replace(/index\.html$/,'');
+var KEY='popmash_master_sound_v1:'+(location.hostname||'')+path;
+var on=true;
+try{on=localStorage.getItem(KEY)!=='off';}catch(e){}
+function paint(){
+ document.querySelectorAll('[data-master-sound-btn]').forEach(function(b){
+  b.textContent=on?'🔊 Sound: ON':'🔇 Sound: OFF';
+  b.setAttribute('aria-pressed',on?'true':'false');
+  b.title='Master sound '+(on?'ON':'OFF')+' — controls music and sound effects. Tap to turn all game sound '+(on?'off':'on')+'. Narrate still speaks when tapped.';
+  b.setAttribute('aria-label',b.title);
+  if(!b.dataset.masterSoundBound){b.dataset.masterSoundBound='1';
+   b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();setOn(!on);});}
+ });
+}
+function apply(){
+ paint();
+ try{if(window.PopMashMusic&&PopMashMusic.applyMasterSound)PopMashMusic.applyMasterSound();}catch(e){}
+}
+function setOn(v){
+ on=!!v;
+ try{localStorage.setItem(KEY,on?'on':'off');}catch(e){}
+ apply();
+}
+window.PMMasterSound={isOn:function(){return on;},setOn:setOn,toggle:function(){setOn(!on);},paint:paint};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',paint);else paint();
+try{new MutationObserver(function(){paint();}).observe(document.documentElement,{childList:true,subtree:true});}catch(e){}
+})();
+</script>
+<!-- /PM-MASTER-SOUND -->
 <!-- PM-NARRATE -->
 <style>
 .pm-narrate-wrap{margin:10px 0 14px;text-align:left}
-.pm-narrate-btn{appearance:none;border:2px solid #ffd23f;border-radius:999px;padding:9px 20px;background:#17172a;color:#fff8ec;font:inherit;font-size:15px;font-weight:900;cursor:pointer}
+.pm-narrate-btn{appearance:none;border:2px solid #ffd23f;border-radius:999px;padding:9px 20px;background:#17172a;color:#fff8ec;font:inherit;font-size:15px;font-weight:900;cursor:pointer;touch-action:manipulation}
 .pm-narrate-btn[aria-pressed="true"]{background:#ffd23f;color:#231a00}
 .pm-narrate-btn:active{transform:scale(.97)}
 </style>
 <script>
 (function(){
 if(window.PMNarrate)return;
-var speaking=false,activeBtn=null,queue=[],watchers=[];
+var speaking=false,activeBtn=null,queue=[],utterances=[],retained=[],current=null,watchers=[],keepAlive=null;
 function clean(t){
  t=(t||'')
   .replace(/Q\s*♠\uFE0F?/g,'Queen of spades').replace(/A\s*♠\uFE0F?/g,'Ace of spades')
@@ -1757,11 +1794,11 @@ function clean(t){
  return t.replace(/\s+([.,!?;:])/g,'$1').replace(/\.{2,}/g,'.').trim();
 }
 function chunks(t){
- var parts=t.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[],out=[],cur='';
+ var MAX=140,parts=t.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[],out=[],cur='';
  parts.forEach(function(p){p=p.trim();if(!p)return;
-  while(p.length>190){var cut=p.lastIndexOf(' ',190);if(cut<60)cut=190;
+  while(p.length>MAX){var cut=p.lastIndexOf(' ',MAX);if(cut<50)cut=MAX;
    if(cur){out.push(cur);cur=''}out.push(p.slice(0,cut).trim());p=p.slice(cut).trim();}
-  if((cur+' '+p).length>190){if(cur)out.push(cur);cur=p}else cur=cur?cur+' '+p:p;
+  if((cur+' '+p).length>MAX){if(cur)out.push(cur);cur=p}else cur=cur?cur+' '+p:p;
  });
  if(cur)out.push(cur);return out;
 }
@@ -1770,16 +1807,20 @@ function pickVoice(){
   var vs=speechSynthesis.getVoices()||[];if(!vs.length)return null;
   var lumina=/luminachess/i.test(document.title||'');
   var male=/\b(daniel|george|ryan|arthur|brian|oliver|thomas|david|christopher|eric|guy|liam|noah)\b/i;
-  var best=null,bs=-1;
+  var best=null,bs=-Infinity;
   vs.forEach(function(v){
-   var lang=(v.lang||'').toLowerCase(),name=v.name||'',s=0;
+   var lang=(v.lang||'').toLowerCase().replace('_','-'),name=v.name||'',s=0;
    if(lang.indexOf('en')!==0)return;
-   if(/natural|neural|online|premium|enhanced/i.test(name))s+=40;
-   if(/google/i.test(name))s+=12;
-   if(male.test(name))s+=18;
-   if(/female|zira|samantha|karen|moira|fiona|serena|aria|jenny|sonia|libby/i.test(name))s-=8;
-   if(lumina){if(lang==='en-ca'||lang==='en-us')s+=30;if(lang==='en-gb')s-=25;}
-   else{if(lang==='en-gb')s+=30;else if(lang==='en-ca')s+=16;else if(lang==='en-us')s+=10;}
+   /* Android: prefer the device default / on-device voice. Network ("Google …")
+      voices can silently fail or stall, especially right after a cancel(). */
+   if(v.default)s+=60;
+   if(v.localService)s+=50;else s-=40;
+   if(/google/i.test(name))s-=30;
+   if(/natural|neural|online|premium|enhanced/i.test(name))s+=10;
+   if(male.test(name))s+=14;
+   if(/female|zira|samantha|karen|moira|fiona|serena|aria|jenny|sonia|libby/i.test(name))s-=6;
+   if(lumina){if(lang==='en-ca'||lang==='en-us')s+=24;if(lang==='en-gb')s-=20;}
+   else{if(lang==='en-gb')s+=24;else if(lang==='en-ca')s+=14;else if(lang==='en-us')s+=8;}
    if(s>bs){bs=s;best=v;}
   });
   return best;
@@ -1787,36 +1828,71 @@ function pickVoice(){
 }
 function setBtn(on){
  if(activeBtn){activeBtn.setAttribute('aria-pressed',on?'true':'false');
-  activeBtn.textContent=on?'⏹ Narrate':'🔊 Narrate';}
+  activeBtn.textContent=on?'⏹ Stop narrating':'🔊 Narrate';}
 }
+function clearKeepAlive(){if(keepAlive){clearInterval(keepAlive);keepAlive=null;}}
 function stop(){
- queue=[];speaking=false;
+ queue=[];utterances=[];retained=[];current=null;speaking=false;clearKeepAlive();
  try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}
  setBtn(false);activeBtn=null;
  watchers.forEach(function(w){try{w.disconnect()}catch(e){}});watchers=[];
 }
 function speakNext(){
  if(!speaking)return;
- if(!queue.length){stop();return;}
- var u=new SpeechSynthesisUtterance(queue.shift());
- var v=pickVoice();if(v){u.voice=v;u.lang=v.lang;}
- u.rate=0.98;u.pitch=1;
- u.onend=speakNext;u.onerror=function(){if(speaking)speakNext();};
+ var u=utterances.shift();
+ if(!u){stop();return;}
+ current=u;
+ /* Resume in case a previous session left synthesis paused (Android/Chrome
+    can stay paused). Never cancel() here: cancelling immediately before
+    speak() can swallow the new utterance on Android Chrome. */
+ try{if(speechSynthesis.paused)speechSynthesis.resume();}catch(e){}
  try{speechSynthesis.speak(u);}catch(e){stop();}
 }
 function panelText(el){
  var c=el.cloneNode(true);
  c.querySelectorAll('.pm-narrate-wrap,button,script,style,select,input,textarea,.pmw-dot,.pmw-count,.pmw-kick').forEach(function(n){n.remove();});
  c.querySelectorAll('h1,h2,h3,h4,p,li,div,tr').forEach(function(n){n.appendChild(document.createTextNode('\n'));});
- return clean(c.innerText||c.textContent||'');
+ /* textContent first: innerText on a detached clone is unreliable/empty on
+    some Android Chrome versions. */
+ return clean(c.textContent||c.innerText||'');
+}
+function makeUtterance(text){
+ var u=new SpeechSynthesisUtterance(text);
+ var v=pickVoice();if(v){u.voice=v;u.lang=v.lang;}else u.lang='en-CA';
+ u.rate=0.98;u.pitch=1;u.volume=1;
+ var advanced=false;
+ function advance(){if(advanced)return;advanced=true;if(speaking&&current===u)speakNext();}
+ u.onend=advance;
+ u.onerror=function(ev){
+  var err=ev&&ev.error?String(ev.error):'';
+  /* Our own stop()/toggle cancels: ignore, don't advance a dead queue. */
+  if(err==='canceled'||err==='cancelled'||err==='interrupted')return;
+  advance();
+ };
+ return u;
 }
 function start(btn,el){
  if(speaking){stop();return;}
  if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){
-  btn.textContent='🔊 Narrate';return;}
- var text=panelText(el);if(!text)return;
+  btn.textContent='🔇 Narrate unavailable';
+  btn.setAttribute('aria-pressed','false');
+  setTimeout(function(){btn.textContent='🔊 Narrate';},2500);
+  return;}
+ var text=panelText(el);
+ if(!text){btn.textContent='🔇 Nothing to read';
+  setTimeout(function(){btn.textContent='🔊 Narrate';},2000);return;}
  queue=chunks(text);if(!queue.length)return;
+ /* Pre-build and RETAIN every utterance: an unreferenced utterance can be
+    garbage-collected mid-speech on Android Chrome, killing narration. */
+ utterances=queue.map(makeUtterance);
+ retained=utterances.slice();
  speaking=true;activeBtn=btn;setBtn(true);
+ /* Keep-alive: some Chrome builds pause long narration; nudge resume. */
+ clearKeepAlive();
+ keepAlive=setInterval(function(){
+  if(!speaking){clearKeepAlive();return;}
+  try{if(speechSynthesis.paused)speechSynthesis.resume();}catch(e){}
+ },4000);
  // Stop if the panel/sheet/welcome is closed or hidden, or the slide changes.
  try{
   var title0=el.querySelector&&el.querySelector('.pmw-title');
@@ -1835,8 +1911,18 @@ function start(btn,el){
   mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
   watchers.push(mo);
  }catch(e){}
- try{speechSynthesis.cancel();}catch(e){}
+ /* Speak synchronously inside the tap handler, with NO cancel() before it.
+    Narrate is an explicit tap: it speaks regardless of the master
+    Sound On/Off toggle (that toggle governs music + effects only). */
+ try{speechSynthesis.resume();}catch(e){}
  speakNext();
+}
+function bindNarrate(btn,el){
+ btn.addEventListener('click',function(ev){
+  ev.preventDefault();ev.stopPropagation();
+  try{if(window.speechSynthesis)speechSynthesis.resume();}catch(e){}
+  start(btn,el);
+ });
 }
 function addButton(el){
  if(!el||el.querySelector(':scope > .pm-narrate-wrap, :scope > * > .pm-narrate-wrap'))return null;
@@ -1845,7 +1931,7 @@ function addButton(el){
  var btn=document.createElement('button');btn.type='button';btn.className='pm-narrate-btn';
  btn.textContent='🔊 Narrate';btn.setAttribute('aria-pressed','false');
  btn.setAttribute('aria-label','Narrate — hear the rules read aloud. Tap again to stop.');
- btn.addEventListener('click',function(ev){ev.stopPropagation();start(btn,el);});
+ bindNarrate(btn,el);
  wrap.appendChild(btn);
  var first=el.firstElementChild;
  if(first&&/^H[1-4]$/.test(first.tagName)&&first.nextSibling)el.insertBefore(wrap,first.nextSibling);
@@ -1870,7 +1956,7 @@ function scan(){
   var btn=document.createElement('button');btn.type='button';btn.className='pm-narrate-btn';
   btn.textContent='🔊 Narrate';btn.setAttribute('aria-pressed','false');
   btn.setAttribute('aria-label','Narrate — hear this slide read aloud. Tap again to stop.');
-  btn.addEventListener('click',function(ev){ev.stopPropagation();start(btn,card);});
+  bindNarrate(btn,card);
   wrap.appendChild(btn);
   var body=card.querySelector('.pmw-body');
   if(body)card.insertBefore(wrap,body);else card.appendChild(wrap);
@@ -1882,13 +1968,14 @@ function boot(){
   var mo=new MutationObserver(function(){scan();});
   mo.observe(document.body,{childList:true,subtree:true});
  }catch(e){}
- if(window.speechSynthesis&&speechSynthesis.onvoiceschanged!==undefined){
+ if(window.speechSynthesis){
   try{speechSynthesis.getVoices();}catch(e){}
+  try{speechSynthesis.onvoiceschanged=function(){try{speechSynthesis.getVoices();}catch(e){}};}catch(e){}
  }
 }
 document.addEventListener('visibilitychange',function(){if(document.hidden&&speaking)stop();});
 window.addEventListener('pagehide',function(){if(speaking)stop();});
-window.PMNarrate={stop:stop,scan:scan};
+window.PMNarrate={stop:stop,scan:scan,isSpeaking:function(){return speaking;}};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
 })();
 </script>
