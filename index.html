@@ -127,10 +127,10 @@ h1 .kernal-icon{width:.92em;height:.92em;vertical-align:-.12em}
 
 <section id="home" class="card center">
 <div class="hometabs" role="tablist" aria-label="Kernal Snake menu">
-<button class="hometab sel" id="tabPlay" type="button" role="tab" aria-selected="true" aria-controls="panelPlay" data-home-tab="play">▶ Play</button>
+<button class="btn" id="btnPlayTop" type="button" style="font-size:21px;padding:16px 34px">▶ Play Kernal Snake</button>
 <button class="hometab" id="tabCustomize" type="button" role="tab" aria-selected="false" aria-controls="panelCustomize" data-home-tab="customize">🎨 Customize Snake</button>
 </div>
-<div id="panelPlay" role="tabpanel" aria-labelledby="tabPlay">
+<div id="panelPlay" role="tabpanel" aria-label="Play">
 <p class="muted">Guide the snake with the 🕹️ joystick, screen swipes, arrow pad, or WASD / arrow keys. Every popcorn makes you longer — and faster. Grab golden stars before they vanish, and grab a 🍿 popcorn bag to power up — then you are unbreakable for 10 seconds and can eat raw corn for 0 points and remove it. Otherwise avoid raw corn: it costs 1 point and a heart! <b>🏆 Win by eating enough popcorn.</b> Beat Easy, Medium and Hard to unlock 🔥 Extreme — faster, 1 heart, no power-ups, and up to 14 raw corn!</p>
 <div class="legend" id="homeLegend" aria-label="Icon legend: what to eat and what hurts">
 <span class="li eat" aria-label="Eat popped kernal, plus 1"><span class="ic"><svg class="kernal-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="#fff7dd" stroke="#e8b84b" stroke-width="2"><circle cx="15" cy="19" r="9"/><circle cx="25" cy="12" r="10"/><circle cx="35" cy="20" r="9"/><circle cx="19" cy="30" r="9"/><circle cx="32" cy="31" r="9"/></g><path fill="#ffb703" d="M18 27c2-5 12-5 14 0-1 7-5 11-7 11S19 34 18 27Z"/><circle cx="25" cy="31" r="3.5" fill="#e07b00"/></svg></span><b>+1</b></span>
@@ -292,12 +292,12 @@ h1 .kernal-icon{width:.92em;height:.92em;vertical-align:-.12em}
 <button type="button" data-pmf-suggest class="btn small gold">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Snake · a <a href="https://popmash.pages.dev/?src=kernalsnake">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.5.8</span></p>
+<p style="margin-top:10px">PopMash Kernal Snake · a <a href="https://popmash.pages.dev/?src=kernalsnake">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.5.9</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.5.8';
+var APP_VERSION='v1.5.9';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var GRID=18;
@@ -1060,6 +1060,7 @@ document.querySelectorAll('[data-home-tab]').forEach(function(b){b.onclick=funct
  showHomeTab(b.getAttribute('data-home-tab'));sfx('tap')}});
 $('btnPlayCustom').onclick=function(){startRun(null)};
 $('btnPlay').onclick=function(){startRun(null)};
+$('btnPlayTop').onclick=function(){showHomeTab('play');startRun(null)};
 $('btnResume').onclick=function(){var s=loadRun();if(s)startRun(s);else syncHome()};
 $('newBtn').onclick=function(){startRun(null)};
 $('exitMainBtn').onclick=exitToMain;
@@ -1455,7 +1456,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 </script>
 </script>
 
-<!-- PopMash Support & Suggest popup v1.5.8 -->
+<!-- PopMash Support & Suggest popup v1.5.9 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1483,7 +1484,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Snake', VER='v1.5.8', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
+ var APP='PopMash Kernal Snake', VER='v1.5.9', EMAIL='popmashgames@gmail.com', BACKUP='4b8b6634f51f3765330863f231772b3a';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}

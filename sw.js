@@ -1,4 +1,4 @@
-const CACHE="kernalsnake-v1.5.8";
+const CACHE="kernalsnake-v1.5.9";
 const ASSETS=["./","./index.html","./manifest.json","./icon.svg","./logo.svg"];
 self.addEventListener("install",e=>{
   e.waitUntil(caches.open(CACHE).then(c=>Promise.allSettled(ASSETS.map(u=>c.add(new Request(u,{cache:"reload"}))))).then(()=>self.skipWaiting()));
