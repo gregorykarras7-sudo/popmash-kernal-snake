@@ -1,6 +1,6 @@
 # PopMash Kernal Snake v1.5.9
 
-**v1.5.9:** ▶ **Top Play button fixed** — the dead ▶ Play tab at the top (already selected, tapping did nothing) is replaced with a duplicate ▶ Play Kernal Snake button that starts the game, same as the lower one. 🎨 Customize Snake tab unchanged; exiting returns to the play panel.
+**v1.5.9:** ▶ **Top Play button fixed** — the dead ▶ Play tab at the top (already selected, tapping did nothing) is replaced with a duplicate ▶ Play Kernal Snake button that starts the game, same as the lower one. 🎨 Customize Snake tab unchanged; exiting returns to the play panel. ❤️ Big heart count now also sits right under the board (above the size/controls) so it stays in view while playing, synced with the top pill incl. hurt pop.
 **v1.5.8:** 📧 Support & Suggest forms also send a backup copy to the PopMash backup folder.
 **v1.5.7:** 🔊 **Narrator learns How to Play + Rules** — tapping Narrate on the welcome now speaks How to Play, Rules and Good to Know in full (not just the slide on screen); flipping slides no longer stops it, a stuck/silent utterance is skipped after ~8s so narration keeps going, and poor network voices fall back to the device default voice.
 

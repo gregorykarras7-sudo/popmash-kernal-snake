@@ -83,6 +83,9 @@ body.screen-locked #game button{touch-action:manipulation}
 @keyframes heartpop{0%{transform:scale(1)}35%{transform:scale(1.35) rotate(-4deg)}100%{transform:scale(1)}}
 #heartsPill.pop{animation:heartpop .55s ease-out;border-color:#ff2d55;color:#ff8fab}
 #heartsPill{transition:border-color .2s}
+#heartsBottomRow{display:flex;justify-content:center;margin:2px auto 0}
+#heartsBottom{font-size:24px;padding:8px 22px;border:2px solid #ff2d55;background:rgba(0,0,0,.55);box-shadow:0 6px 20px rgba(0,0,0,.5);transition:border-color .2s;pointer-events:none}
+#heartsBottom.pop{animation:heartpop .55s ease-out;border-color:#ff2d55;color:#ff8fab}
 .modebtn{transition:transform .15s,box-shadow .15s}.modebtn:active{transform:scale(.96)}
 #gameLogo{width:min(300px,78vw);height:auto;border-radius:24px;box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 24px rgba(61,255,142,.35);animation:logofloat 3.2s ease-in-out infinite}
 @keyframes logofloat{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-7px) rotate(.6deg)}}
@@ -119,7 +122,7 @@ h1 .kernal-icon{width:.92em;height:.92em;vertical-align:-.12em}
 #bodyPreview.style-blocks{gap:3px}#bodyPreview.style-blocks .seg:not(.head){width:25px;height:25px;border-radius:7px}
 #bodyPreview.style-blocks .seg:nth-child(even){transform:rotate(9deg)}
 #bodyPreview.style-blocks .seg:nth-child(odd):not(.head){transform:rotate(-7deg)}
-@media (prefers-reduced-motion:reduce){#burst span{animation:none}#boardWrap.shake,#hurtFlash.on,#heartsPill.pop,#gameLogo,#countNum.pop{animation:none}}
+@media (prefers-reduced-motion:reduce){#burst span{animation:none}#boardWrap.shake,#hurtFlash.on,#heartsPill.pop,#heartsBottom.pop,#gameLogo,#countNum.pop{animation:none}}
 </style></head><body>
 <nav style="text-align:center;padding:12px 14px 0"><a id="popmash-home-top" href="https://popmash.pages.dev/?src=kernalsnake-home" aria-label="Go to PopMash home screen" title="PopMash home" style="display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;background:linear-gradient(180deg,#ffd95e,#ffb703);color:#231400;font:800 15px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.7);border:2px solid rgba(255,255,255,.85)">🏠 PopMash Home</a></nav>
 <div class="wrap">
@@ -254,6 +257,7 @@ h1 .kernal-icon{width:.92em;height:.92em;vertical-align:-.12em}
 <button class="btn" id="startBtn" type="button">▶ Start</button>
 </div>
 </div>
+<div id="heartsBottomRow"><span class="pill" id="heartsBottom" aria-label="Hearts">❤️❤️❤️</span></div>
 <div class="sizebar">
 <label for="sizeRange">📐 Screen size <b class="sizeVal" id="sizeVal">100%</b></label>
 <input type="range" class="sizeRange" id="sizeRange" min="55" max="150" step="1" value="100" aria-label="Screen size">
@@ -871,6 +875,8 @@ function heartsText(){var max=G.maxHearts||DIFFS[G.difficulty].hearts,cur=Math.m
 function hud(){$('scorePill').textContent='⭐ '+G.score;
  $('heartsPill').textContent=heartsText();
  $('heartsPill').setAttribute('aria-label','Hearts '+Math.max(0,G.hearts)+' of '+(G.maxHearts||G.hearts));
+ $('heartsBottom').textContent=heartsText();
+ $('heartsBottom').setAttribute('aria-label','Hearts '+Math.max(0,G.hearts)+' of '+(G.maxHearts||G.hearts));
  $('lenPill').textContent='🐍 '+G.snake.length+'/'+winLength(G);
  $('lenPill').setAttribute('aria-label',G.snake.length+' of '+winLength(G)+' to win by eating enough popcorn');
  $('bestPill').textContent='🏅 Best '+Math.max(best,G.score);
@@ -879,10 +885,10 @@ function hud(){$('scorePill').textContent='⭐ '+G.score;
   inv.setAttribute('aria-label','Unbreakable, '+Math.ceil(G.invincibleMs/1000)+' seconds left')}
  else inv.classList.add('hidden')}
 function status(t){$('status').textContent=t}
-function hurtFx(){var w=$('boardWrap'),f=$('hurtFlash'),hp=$('heartsPill');
- [w,f,hp].forEach(function(el){el.classList.remove('shake','on','pop');void el.offsetWidth});
- w.classList.add('shake');f.classList.add('on');hp.classList.add('pop');
- setTimeout(function(){w.classList.remove('shake');f.classList.remove('on');hp.classList.remove('pop')},600)}
+function hurtFx(){var w=$('boardWrap'),f=$('hurtFlash'),hp=$('heartsPill'),hb=$('heartsBottom');
+ [w,f,hp,hb].forEach(function(el){el.classList.remove('shake','on','pop');void el.offsetWidth});
+ w.classList.add('shake');f.classList.add('on');hp.classList.add('pop');hb.classList.add('pop');
+ setTimeout(function(){w.classList.remove('shake');f.classList.remove('on');hp.classList.remove('pop');hb.classList.remove('pop')},600)}
 function saveRun(){try{
  if(G&&G.alive&&started)localStorage.setItem('popmash_snake_run',JSON.stringify(G));
  else localStorage.removeItem('popmash_snake_run')}catch(e){}}
