@@ -1,5 +1,6 @@
-# PopMash Kernal Snake v1.5.7
+# PopMash Kernal Snake v1.5.8
 
+**v1.5.8:** 📧 Support & Suggest forms also send a backup copy to the PopMash backup folder.
 **v1.5.7:** 🔊 **Narrator learns How to Play + Rules** — tapping Narrate on the welcome now speaks How to Play, Rules and Good to Know in full (not just the slide on screen); flipping slides no longer stops it, a stuck/silent utterance is skipped after ~8s so narration keeps going, and poor network voices fall back to the device default voice.
 
 **v1.5.6:** 🩹 **Freeze fix** — the 🔊 Sound toggle repainted its label on every page change, which retriggered itself forever and could freeze the game blank on open. It now only touches the page when the label actually changes.
