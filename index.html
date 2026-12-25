@@ -1,0 +1,1896 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>PopMash Kernal Snake — Eat the Popcorn!</title>
+<meta name="description" content="Free Snake in your browser: guide the snake, eat popcorn, chase golden kernels, beat your best. Joystick, swipe, arrows or WASD. No download.">
+<meta name="theme-color" content="#0a0c28">
+<link rel="icon" type="image/svg+xml" href="icon.svg"><link rel="manifest" href="manifest.json">
+<meta property="og:type" content="website"><meta property="og:title" content="PopMash Kernal Snake — Eat the Popcorn!">
+<meta property="og:description" content="Guide the snake, eat popcorn, don't bite yourself! Free, no download.">
+<meta property="og:url" content="https://kernalsnake.pages.dev/"><meta property="og:image" content="https://kernalsnake.pages.dev/og-card.svg">
+<meta name="twitter:card" content="summary_large_image">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0a0c28;--cyan:#00dcff;--violet:#a06bff;--pink:#ff2d96;--gold:#ffd23c;--green:#3dff8e;--text:#f2f5ff;--muted:#aab6e8;--panel:rgba(255,255,255,.07);--line:rgba(255,255,255,.16)}
+body{overflow-x:hidden;overflow-x:clip;font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:radial-gradient(900px 500px at 50% -10%,rgba(61,255,142,.22),transparent 60%),radial-gradient(700px 400px at 90% 110%,rgba(255,45,150,.25),transparent 60%),var(--bg);color:var(--text);min-height:100dvh}
+.wrap{max-width:640px;margin:0 auto;padding:16px 14px 30px}
+header{text-align:center}h1{font-size:clamp(30px,8vw,48px);letter-spacing:1px;background:linear-gradient(92deg,var(--green),#fff 45%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+.tag{color:var(--gold);font-weight:800;font-size:18px;margin:4px 0 12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:18px;margin:14px 0;backdrop-filter:blur(8px)}
+.btn{display:inline-block;border:0;cursor:pointer;font:inherit;font-weight:800;font-size:17px;padding:13px 20px;border-radius:999px;color:#0a0c28;background:var(--green);margin:5px;text-decoration:none}
+.btn.pink{background:var(--pink);color:#fff}.btn.gold{background:var(--gold)}.btn.ghost{background:rgba(255,255,255,.1);color:var(--text);border:1px solid var(--line)}
+.btn.small{padding:9px 14px;font-size:15px}.btn:disabled{opacity:.45;cursor:default}
+.center{text-align:center}.muted{color:var(--muted);font-weight:600}.hidden{display:none!important}
+.row{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:4px}
+footer{text-align:center;color:#6f7bb8;font-weight:600;margin-top:24px}footer a{color:var(--cyan)}
+.modes{display:flex;gap:8px;justify-content:center;margin:12px auto;max-width:520px}
+.modebtn{flex:1;cursor:pointer;font:inherit;font-weight:900;font-size:17px;padding:14px 6px;border-radius:18px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:var(--muted)}
+.modebtn.sel{border-color:var(--gold);color:#0a0c28;background:linear-gradient(160deg,#ffe9a8,var(--gold));box-shadow:0 0 18px rgba(255,210,60,.45)}
+.modebtn small{display:block;font-size:12px;font-weight:700;margin-top:3px}
+.modebtn.locked{opacity:.55;filter:grayscale(.7);cursor:not-allowed}.modebtn.locked.sel{border-color:var(--line);color:var(--muted);background:rgba(0,0,0,.3);box-shadow:none}
+#unlockLine{margin:2px auto 0;font-size:13px}
+.lbl{font-weight:900;color:var(--muted);margin-top:12px;font-size:14px;letter-spacing:.5px}
+.hometabs{display:flex;gap:8px;justify-content:center;margin:2px auto 16px;max-width:520px}
+.hometab{flex:1;cursor:pointer;font:inherit;font-weight:900;font-size:17px;padding:13px 8px;border-radius:999px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:var(--muted)}
+.hometab.sel{border-color:var(--gold);color:#0a0c28;background:linear-gradient(160deg,#ffe9a8,var(--gold));box-shadow:0 0 18px rgba(255,210,60,.45)}
+.hometab:active{transform:scale(.97)}
+#status{font-size:19px;font-weight:800;text-align:center;min-height:28px;margin:6px 0}
+.scorebar{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:520px;margin:8px auto}
+.pill{background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:999px;padding:6px 14px;font-weight:800;font-size:15px;white-space:nowrap}
+.pill.gold{color:var(--gold);border-color:var(--gold)}
+#boardWrap{position:relative;left:50%;transform:translateX(-50%);width:min(calc(min(520px,100%)*var(--boardScale,1)),calc(100vw - 8px));margin:10px 0}
+canvas#board{display:block;width:100%;aspect-ratio:1/1;border-radius:18px;border:2px solid var(--line);background:#0d1238;touch-action:none;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+#overlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;background:rgba(4,6,26,.78);border-radius:18px;text-align:center;padding:18px}
+#overlay.hidden{display:none}
+#overlay h2{font-size:34px;color:var(--gold)}
+#overlay p{font-weight:700;color:var(--text)}
+#startOverlay{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;background:rgba(4,6,26,.55);border-radius:18px;text-align:center;padding:18px;pointer-events:none;z-index:4}
+#startOverlay.hidden{display:none}
+#countNum{font-size:92px;font-weight:900;line-height:1;color:var(--gold);text-shadow:0 6px 24px rgba(0,0,0,.65)}
+#countNum.pop{animation:countpop .9s ease-out}
+@keyframes countpop{0%{transform:scale(1.45);opacity:.35}35%{transform:scale(1);opacity:1}100%{transform:scale(.96);opacity:1}}
+#startText{font-weight:800;font-size:18px;color:var(--text);text-shadow:0 2px 10px rgba(0,0,0,.8)}
+#startBtn{pointer-events:auto;font-size:26px;padding:18px 46px;box-shadow:0 10px 28px rgba(61,255,142,.35)}
+.dpad{display:grid;grid-template-columns:64px 64px 64px;grid-template-rows:56px 56px 56px;gap:6px;justify-content:center;margin:14px auto 4px;user-select:none;-webkit-user-select:none}
+.dpad button{font-size:26px;border-radius:16px;border:2px solid var(--line);background:rgba(255,255,255,.1);color:var(--text);cursor:pointer;touch-action:manipulation}
+.dpad button:active{background:var(--gold);color:#0a0c28}
+#dUp{grid-column:2;grid-row:1}#dLeft{grid-column:1;grid-row:2}#dPause{grid-column:2;grid-row:2;font-size:20px}#dRight{grid-column:3;grid-row:2}#dDown{grid-column:2;grid-row:3}
+.ctlbar{display:flex;justify-content:center;align-items:center;gap:8px;margin:14px auto 2px;flex-wrap:wrap}
+.ctlbtn{cursor:pointer;font:inherit;font-weight:900;font-size:15px;padding:10px 16px;border-radius:999px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:var(--muted);touch-action:manipulation}
+.ctlbtn.sel{border-color:var(--gold);color:#0a0c28;background:linear-gradient(160deg,#ffe9a8,var(--gold))}
+.sizebar{display:flex;align-items:center;gap:10px;max-width:520px;margin:12px auto 2px;padding:8px 12px;border:1px solid var(--line);border-radius:999px;background:rgba(0,0,0,.3)}
+.sizebar label{font-weight:900;font-size:15px;color:var(--muted);white-space:nowrap}
+.sizebar label b{color:var(--gold)}
+.sizebar input[type=range]{flex:1;min-width:70px;height:32px;accent-color:var(--gold);cursor:pointer;touch-action:pan-y}
+.sizebar input[type=range]:disabled{opacity:.35;cursor:not-allowed}
+body.screen-locked #game input[type=range]{touch-action:pan-y}
+body.screen-locked{overscroll-behavior:none}
+body.screen-locked #game{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body.screen-locked #game button{touch-action:manipulation}
+#joystick{position:relative;width:176px;height:176px;margin:12px auto 4px;border-radius:50%;border:2px solid var(--line);background:radial-gradient(circle at 50% 50%,rgba(255,255,255,.12),rgba(0,0,0,.38) 68%);box-shadow:inset 0 0 0 10px rgba(255,255,255,.04),0 10px 26px rgba(0,0,0,.45);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:grab}
+#joystick:active{cursor:grabbing;border-color:var(--gold)}
+#joystick .jdir{position:absolute;font-size:20px;color:var(--muted);opacity:.75;pointer-events:none;transform:translate(-50%,-50%)}
+#joyKnob{position:absolute;left:50%;top:50%;width:72px;height:72px;margin:-36px 0 0 -36px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:34px;background:radial-gradient(circle at 35% 30%,#fff7d6,var(--gold) 55%,#e59b00);border:3px solid rgba(255,255,255,.85);box-shadow:0 8px 20px rgba(0,0,0,.55);pointer-events:none;will-change:transform}
+#joystick.live #joyKnob{box-shadow:0 0 0 5px rgba(255,210,60,.35),0 8px 20px rgba(0,0,0,.55)}
+@keyframes burst{0%{opacity:0;transform:scale(.4)}35%{opacity:1;transform:scale(1.25)}100%{opacity:0;transform:scale(1.7) translateY(-30px)}}
+#burst{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;font-size:90px;pointer-events:none;z-index:60}
+#burst.hidden{display:none}#burst span{animation:burst 1.1s ease-out forwards}
+#hurtFlash{position:absolute;inset:0;border-radius:18px;background:radial-gradient(circle,transparent 35%,rgba(255,45,80,.55));opacity:0;pointer-events:none;z-index:3}
+#hurtFlash.on{animation:hurtflash .55s ease-out}
+@keyframes hurtflash{0%{opacity:0}18%{opacity:1}100%{opacity:0}}
+@keyframes boardshake{0%,100%{transform:translate(-50%,0)}20%{transform:translate(calc(-50% - 7px),2px)}40%{transform:translate(calc(-50% + 6px),-2px)}60%{transform:translate(calc(-50% - 4px),-1px)}80%{transform:translate(calc(-50% + 3px),1px)}}
+#boardWrap.shake{animation:boardshake .45s ease-in-out}
+@keyframes heartpop{0%{transform:scale(1)}35%{transform:scale(1.35) rotate(-4deg)}100%{transform:scale(1)}}
+#heartsPill.pop{animation:heartpop .55s ease-out;border-color:#ff2d55;color:#ff8fab}
+#heartsPill{transition:border-color .2s}
+.modebtn{transition:transform .15s,box-shadow .15s}.modebtn:active{transform:scale(.96)}
+#gameLogo{width:min(300px,78vw);height:auto;border-radius:24px;box-shadow:0 12px 34px rgba(0,0,0,.55),0 0 24px rgba(61,255,142,.35);animation:logofloat 3.2s ease-in-out infinite}
+@keyframes logofloat{0%,100%{transform:translateY(0) rotate(-.6deg)}50%{transform:translateY(-7px) rotate(.6deg)}}
+.legend{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;max-width:520px;margin:10px auto 2px}
+.legend .li{display:inline-flex;align-items:center;gap:6px;background:rgba(0,0,0,.35);border:1.5px solid var(--line);border-radius:999px;padding:5px 12px 5px 7px;font-weight:800;font-size:14px;white-space:nowrap}
+.legend .ic{display:inline-flex;align-items:center;justify-content:center;width:30px;height:30px;border-radius:50%;font-size:19px;line-height:1}
+.legend .eat{border-color:var(--green);color:#c9ffe0}.legend .eat .ic{background:rgba(255,210,60,.25);box-shadow:0 0 0 2px rgba(255,210,60,.55)}
+.legend .bonus{border-color:var(--gold);color:#ffeeb0}.legend .bonus .ic{background:rgba(255,210,60,.18)}
+.legend .hurt{border-color:#ff2d55;color:#ffc2d1}.legend .hurt .ic{background:rgba(255,45,85,.16);box-shadow:0 0 0 2px rgba(255,45,85,.75)}
+.legend .power{border-color:var(--cyan);color:#d8fbff;box-shadow:0 0 12px rgba(0,220,255,.35);white-space:normal;max-width:100%;text-align:left}.legend .power .ic{background:rgba(0,220,255,.16);box-shadow:0 0 0 2px rgba(0,220,255,.65)}
+#invPill{color:#231400;background:linear-gradient(160deg,#fff3b0,var(--gold));border-color:#fff;box-shadow:0 0 16px rgba(255,210,60,.75)}
+.legend b{color:#fff}
+.legend .pu-label{flex:0 0 100%;text-align:center;font-weight:900;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--cyan);margin-top:2px}
+.legend .li small{font-weight:700;font-size:12px;opacity:.92}
+.kernal-icon{width:27px;height:27px;display:inline-block;vertical-align:-7px;flex:0 0 auto;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+h1 .kernal-icon{width:.92em;height:.92em;vertical-align:-.12em}
+#joyKnob .kernal-icon{width:46px;height:46px;vertical-align:middle}
+.swatches{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin:10px auto;max-width:520px}
+.swatch{width:44px;height:44px;border-radius:50%;border:3px solid rgba(255,255,255,.25);cursor:pointer;padding:0;box-shadow:inset -6px -8px 12px rgba(0,0,0,.35),inset 6px 8px 10px rgba(255,255,255,.35),0 4px 10px rgba(0,0,0,.4)}
+.swatch.sel{border-color:#fff;outline:3px solid var(--gold);outline-offset:2px;transform:scale(1.12)}
+.patbtns{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px auto;max-width:520px}
+.patbtn{cursor:pointer;font:inherit;font-weight:900;font-size:15px;padding:10px 14px;border-radius:999px;border:2px solid var(--line);background:rgba(0,0,0,.3);color:var(--muted)}
+.patbtn.sel{border-color:var(--gold);color:#0a0c28;background:linear-gradient(160deg,#ffe9a8,var(--gold))}
+#bodyPreview{display:flex;justify-content:center;align-items:center;gap:2px;margin:8px auto 2px;min-height:34px}
+#bodyPreview .seg{width:26px;height:26px;border-radius:50%;border:2px solid rgba(0,0,0,.25);box-shadow:inset -4px -5px 7px rgba(0,0,0,.3),inset 4px 5px 6px rgba(255,255,255,.35)}
+#bodyPreview .seg.head{position:relative;width:38px;height:38px;display:flex;align-items:center;justify-content:center;font-size:22px;background:radial-gradient(circle at 35% 30%,#fff3b0,#ffb703)}
+#bodyPreview .crown{position:absolute;top:-17px;left:50%;transform:translateX(-50%) rotate(-8deg);font-size:20px;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+#bodyPreview .crown.silver{filter:grayscale(1) brightness(1.5) drop-shadow(0 2px 2px rgba(0,0,0,.5))}
+#bodyPreview.style-sleek{gap:0}#bodyPreview.style-sleek .seg:not(.head){width:34px;height:23px;border:none;border-radius:999px;margin-left:-9px;box-shadow:inset 0 6px 7px rgba(255,255,255,.4),inset 0 -7px 8px rgba(0,0,0,.28)}
+#bodyPreview.style-bubbles{gap:0}#bodyPreview.style-bubbles .seg:not(.head){width:31px;height:31px;margin-left:-7px;opacity:.85;border:2px solid rgba(255,255,255,.8);box-shadow:inset -5px -7px 9px rgba(0,0,0,.25),inset 6px 7px 8px rgba(255,255,255,.65)}
+#bodyPreview.style-bubbles .seg:nth-child(even){transform:scale(.82)}
+#bodyPreview.style-scales{gap:0}#bodyPreview.style-scales .seg:not(.head){width:29px;height:27px;margin-left:-8px;border-radius:8px 50% 50% 8px;box-shadow:inset -6px 0 8px rgba(0,0,0,.3),inset 5px 5px 6px rgba(255,255,255,.35)}
+#bodyPreview.style-ribbon{gap:0}#bodyPreview.style-ribbon .seg:not(.head){width:34px;height:15px;margin-left:-5px;border:none;border-radius:3px;box-shadow:inset 0 4px 4px rgba(255,255,255,.45),inset 0 -5px 5px rgba(0,0,0,.3)}
+#bodyPreview.style-blocks{gap:3px}#bodyPreview.style-blocks .seg:not(.head){width:25px;height:25px;border-radius:7px}
+#bodyPreview.style-blocks .seg:nth-child(even){transform:rotate(9deg)}
+#bodyPreview.style-blocks .seg:nth-child(odd):not(.head){transform:rotate(-7deg)}
+@media (prefers-reduced-motion:reduce){#burst span{animation:none}#boardWrap.shake,#hurtFlash.on,#heartsPill.pop,#gameLogo,#countNum.pop{animation:none}}
+</style></head><body>
+<nav style="text-align:center;padding:12px 14px 0"><a id="popmash-home-top" href="https://popmash.pages.dev/?src=kernalsnake-home" aria-label="Go to PopMash home screen" title="PopMash home" style="display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;background:linear-gradient(180deg,#ffd95e,#ffb703);color:#231400;font:800 15px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.7);border:2px solid rgba(255,255,255,.85)">🏠 PopMash Home</a></nav>
+<div class="wrap">
+<header><img id="gameLogo" src="logo.svg" width="512" height="512" decoding="async" alt="PopMash Kernal Snake logo — green cartoon snake, popcorn bag, star and raw corn"><h1><svg class="kernal-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="#fff7dd" stroke="#e8b84b" stroke-width="2"><circle cx="15" cy="19" r="9"/><circle cx="25" cy="12" r="10"/><circle cx="35" cy="20" r="9"/><circle cx="19" cy="30" r="9"/><circle cx="32" cy="31" r="9"/></g><path fill="#ffb703" d="M18 27c2-5 12-5 14 0-1 7-5 11-7 11S19 34 18 27Z"/><circle cx="25" cy="31" r="3.5" fill="#e07b00"/></svg> KERNAL SNAKE 🐍</h1><div class="tag">Eat the popcorn. Don't bite yourself!</div></header>
+
+<section id="home" class="card center">
+<div class="hometabs" role="tablist" aria-label="Kernal Snake menu">
+<button class="hometab sel" id="tabPlay" type="button" role="tab" aria-selected="true" aria-controls="panelPlay" data-home-tab="play">▶ Play</button>
+<button class="hometab" id="tabCustomize" type="button" role="tab" aria-selected="false" aria-controls="panelCustomize" data-home-tab="customize">🎨 Customize Snake</button>
+</div>
+<div id="panelPlay" role="tabpanel" aria-labelledby="tabPlay">
+<p class="muted">Guide the snake with the 🕹️ joystick, screen swipes, arrow pad, or WASD / arrow keys. Every popcorn makes you longer — and faster. Grab golden stars before they vanish, and grab a 🍿 popcorn bag to power up — then you are unbreakable for 10 seconds and can eat raw corn for 0 points and remove it. Otherwise avoid raw corn: it costs 1 point and a heart! <b>🏆 Win by eating enough popcorn.</b> Beat Easy, Medium and Hard to unlock 🔥 Extreme — faster, 1 heart, no power-ups, and up to 14 raw corn!</p>
+<div class="legend" id="homeLegend" aria-label="Icon legend: what to eat and what hurts">
+<span class="li eat" aria-label="Eat popped kernal, plus 1"><span class="ic"><svg class="kernal-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="#fff7dd" stroke="#e8b84b" stroke-width="2"><circle cx="15" cy="19" r="9"/><circle cx="25" cy="12" r="10"/><circle cx="35" cy="20" r="9"/><circle cx="19" cy="30" r="9"/><circle cx="32" cy="31" r="9"/></g><path fill="#ffb703" d="M18 27c2-5 12-5 14 0-1 7-5 11-7 11S19 34 18 27Z"/><circle cx="25" cy="31" r="3.5" fill="#e07b00"/></svg></span><b>+1</b></span>
+<span class="li bonus" aria-label="Star, plus 2 points, always spawns 2 extra popped kernals"><span class="ic">🌟</span><b>+2</b><small>2 extra</small></span>
+<span class="li hurt" aria-label="Ouch raw corn, minus 1"><span class="ic">🌽</span><b>−1</b></span>
+<span class="pu-label">⚡ Power-ups</span>
+<span class="li power" aria-label="Power-up popcorn bag, eat to power up, unbreakable for 10 seconds and eat raw corn to remove it"><span class="ic">🍿</span><b>eat to power up</b><small>unbreakable 10sec — eat raw corn</small></span>
+</div>
+<div class="lbl">DIFFICULTY</div>
+<div class="modes" role="group" aria-label="Difficulty">
+<button class="modebtn" data-difficulty="easy" aria-label="Easy, 5 hearts, win by eating enough popcorn, goal 30">😌 EASY<small>❤️❤️❤️❤️❤️</small><small>🏆 30</small></button>
+<button class="modebtn" data-difficulty="medium" aria-label="Medium, 3 hearts, win by eating enough popcorn, goal 60">🐍 MEDIUM<small>❤️❤️❤️</small><small>🏆 60</small></button>
+<button class="modebtn" data-difficulty="hard" aria-label="Hard, 1 heart, win by eating enough popcorn, goal 120">🚀 HARD<small>❤️</small><small>🏆 120</small></button>
+<button class="modebtn locked" data-difficulty="extreme" id="extremeBtn" aria-label="Extreme, locked. Beat Easy, Medium and Hard to unlock. 1 heart, faster, no power-ups, raw corn 5 to 14, win goal 150">🔥 EXTREME<small>❤️</small><small>🏆 150</small><small id="extremeLock">🔒 Beat E+M+H</small></button>
+</div>
+<p class="muted" id="unlockLine" aria-live="polite"></p>
+<div class="lbl">WALLS</div>
+<div class="modes" role="group" aria-label="Walls">
+<button class="modebtn" data-walls="solid">🧱 SOLID<small>Walls end the run</small></button>
+<button class="modebtn" data-walls="wrap">🌀 WRAP<small>Through to the other side</small></button>
+</div>
+<div style="margin:14px 0">
+<button class="btn" id="btnPlay" style="font-size:21px;padding:16px 34px">▶ Play Kernal Snake</button>
+<button class="btn gold hidden" id="btnResume">▶ Resume run</button>
+</div>
+<p class="muted" id="bestLine"></p>
+<div class="row" style="margin-top:10px">
+<button class="btn small ghost" type="button" data-music-btn>🎵 Music: ON</button><button class="btn small ghost" type="button" data-music-track-btn>⏭️ Switch track</button>
+<button class="btn small ghost" id="soundBtn">🔊 Sound: ON</button>
+<button class="btn small ghost" id="helpBtn">❓ How to play</button>
+</div>
+<div id="help" class="hidden muted" style="text-align:left;margin-top:12px">
+<p><button class="btn small gold" type="button" onclick="if(window.PMWelcome)PMWelcome.open()">👋 Go over the welcome message again</button></p>
+<p style="margin-top:10px"><b>More details</b></p>
+<ul style="margin:6px 0 0 18px;padding:0;line-height:1.55">
+<li>Switch 🕹️ joystick ⇄ ✚ arrows under the board. Your pick is saved.</li>
+<li>📐 Screen size slider under the board and in the 🎨 Customize Snake tab — 55% to 150%. 🔓 Lock size keeps it there — double-tap to unlock.</li>
+<li>Steer during the countdown. Space, P or ⏸️ pauses.</li>
+<li>🌟 Star pops up every 5 popcorn, for a few seconds. Grow 2.</li>
+<li>🍿 Bag pops up every 10 popped kernals. While unbreakable, raw corn is 0 points, gets removed, and does not respawn. Walls wrap and you can pass through yourself.</li>
+<li>❤️ Easy 5 · Medium 3 · Hard 1 · 🔥 Extreme 1. Lose your last heart and the run ends.</li>
+<li>🔥 Extreme unlocks when you beat Easy, Medium and Hard. Faster, stars pop up less often, no power-ups, raw corn starts at 5 and grows to 14 max. 🏆 150 to win.</li>
+<li>🌽 Raw corn starts at 3 / 4 / 5, then +1 every 6 length (max 7). Medium, Hard and Extreme have no grid. Easy keeps the grid.</li>
+<li>Game over: bite yourself, lose your last heart, or hit a wall in 🧱 Solid. 🌀 Wrap goes to the other side.</li>
+<li>Winning, or scoring 10+, counts on the 🏆 Community Leaderboard.</li>
+<li>Exit saves your run. Resume picks it back up. Best score is saved.</li>
+</ul>
+</div>
+</div>
+<div id="panelCustomize" role="tabpanel" aria-labelledby="tabCustomize" class="hidden">
+<div class="lbl">🎨 CUSTOMIZE YOUR SNAKE</div>
+<p class="muted">Pick your snake's head, crown, body style, colour and pattern. Your look is saved on this device.</p>
+<div id="bodyPreview" aria-label="Snake preview"></div>
+<div class="lbl">SNAKE HEAD</div>
+<div class="patbtns" id="headBtns" role="group" aria-label="Snake head">
+<button class="patbtn" data-head="classic">🐍 Classic</button>
+<button class="patbtn" data-head="dragon">🐲 Dragon</button>
+<button class="patbtn" data-head="robot">🤖 Robot</button>
+<button class="patbtn" data-head="alien">👽 Alien</button>
+<button class="patbtn" data-head="cat">🐱 Cat</button>
+<button class="patbtn" data-head="pirate">🏴‍☠️ Pirate</button>
+</div>
+<div class="lbl">CROWN</div>
+<div class="patbtns" id="crownBtns" role="group" aria-label="Snake crown">
+<button class="patbtn" data-crown="none">🚫 No crown</button>
+<button class="patbtn" data-crown="gold">👑 Gold</button>
+<button class="patbtn" data-crown="silver">👑 Silver</button>
+<button class="patbtn" data-crown="jeweled">💎 Jeweled</button>
+<button class="patbtn" data-crown="popcorn">🍿 Popcorn</button>
+<button class="patbtn" data-crown="flower">🌸 Flower</button>
+</div>
+<div class="lbl">BODY STYLE</div>
+<div class="patbtns" id="styleBtns" role="group" aria-label="Snake body style">
+<button class="patbtn" data-style="sleek">✨ Sleek · one piece</button>
+<button class="patbtn" data-style="bubbles">🫧 Bubbles</button>
+<button class="patbtn" data-style="classic">🐍 Classic</button>
+<button class="patbtn" data-style="scales">🐲 Scales</button>
+<button class="patbtn" data-style="ribbon">🎀 Ribbon</button>
+<button class="patbtn" data-style="blocks">🧊 Blocks</button>
+</div>
+<div class="lbl">BODY COLOUR</div>
+<div class="swatches" id="colorSwatches" role="group" aria-label="Snake body colour"></div>
+<div class="lbl">BODY PATTERN</div>
+<div class="patbtns" id="patternBtns" role="group" aria-label="Snake body pattern">
+<button class="patbtn" data-pattern="solid">● Solid</button>
+<button class="patbtn" data-pattern="stripes">🦓 Stripes</button>
+<button class="patbtn" data-pattern="rainbow">🌈 Rainbow</button>
+<button class="patbtn" data-pattern="spots">🐆 Spots</button>
+<button class="patbtn" data-pattern="gradient">🌅 Gradient</button>
+</div>
+<div class="lbl">📐 SCREEN SIZE</div>
+<div class="sizebar">
+<label for="sizeRangeCustom">📐 Screen size <b class="sizeVal" id="sizeValCustom">100%</b></label>
+<input type="range" class="sizeRange" id="sizeRangeCustom" min="55" max="150" step="1" value="100" aria-label="Screen size">
+<button class="ctlbtn sizeLockBtn" id="sizeLockCustom" type="button" aria-pressed="false" aria-label="Lock screen size so the slider can't move">🔓 Lock size</button>
+</div>
+<div style="margin:14px 0"><button class="btn" id="btnPlayCustom" type="button" style="font-size:20px;padding:15px 30px">▶ Play with this snake</button></div>
+</div>
+</section>
+
+<section id="game" class="hidden">
+<div class="row" style="justify-content:flex-start;margin:0 0 8px"><button class="btn gold" id="exitMainBtn" type="button" aria-label="Back to main screen" style="margin:0;font-size:18px;padding:12px 22px">⬅️ Back</button></div>
+<div id="status"></div>
+<div class="scorebar"><span class="pill gold" id="scorePill">⭐ 0</span><span class="pill" id="heartsPill" aria-label="Hearts">❤️❤️❤️</span><span class="pill" id="lenPill" aria-label="Popcorn progress to win">🐍 3/60</span><span class="pill" id="bestPill">🏅 Best 0</span><span class="pill hidden" id="invPill" aria-label="Unbreakable timer">🍿✨ 10s</span></div>
+<div class="legend" id="gameLegend" aria-label="Icon legend: what to eat and what hurts">
+<span class="li eat" aria-label="Eat popped kernal, plus 1"><span class="ic"><svg class="kernal-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="#fff7dd" stroke="#e8b84b" stroke-width="2"><circle cx="15" cy="19" r="9"/><circle cx="25" cy="12" r="10"/><circle cx="35" cy="20" r="9"/><circle cx="19" cy="30" r="9"/><circle cx="32" cy="31" r="9"/></g><path fill="#ffb703" d="M18 27c2-5 12-5 14 0-1 7-5 11-7 11S19 34 18 27Z"/><circle cx="25" cy="31" r="3.5" fill="#e07b00"/></svg></span><b>+1</b></span>
+<span class="li bonus" aria-label="Star, plus 2 points, always spawns 2 extra popped kernals"><span class="ic">🌟</span><b>+2</b><small>2 extra</small></span>
+<span class="li hurt" aria-label="Ouch raw corn, minus 1"><span class="ic">🌽</span><b>−1</b></span>
+<span class="pu-label">⚡ Power-ups</span>
+<span class="li power" aria-label="Power-up popcorn bag, eat to power up, unbreakable for 10 seconds and eat raw corn to remove it"><span class="ic">🍿</span><b>eat to power up</b><small>unbreakable 10sec — eat raw corn</small></span>
+</div>
+<div id="boardWrap">
+<canvas id="board" width="540" height="540" aria-label="Snake board"></canvas><div id="hurtFlash"></div>
+<div id="overlay" class="hidden">
+<h2 id="ovTitle">Paused</h2><p id="ovText"></p>
+<div><button class="btn gold" id="ovMain">▶ Keep going</button><button class="btn ghost" id="ovExit">🚪 Exit to Main Menu</button></div>
+</div>
+<div id="startOverlay" class="hidden">
+<div id="countNum" aria-live="polite">🐍</div>
+<p id="startText">Get your hands on the controls!</p>
+<button class="btn" id="startBtn" type="button">▶ Start</button>
+</div>
+</div>
+<div class="sizebar">
+<label for="sizeRange">📐 Screen size <b class="sizeVal" id="sizeVal">100%</b></label>
+<input type="range" class="sizeRange" id="sizeRange" min="55" max="150" step="1" value="100" aria-label="Screen size">
+<button class="ctlbtn sizeLockBtn" id="sizeLock" type="button" aria-pressed="false" aria-label="Lock screen size so the slider can't move">🔓 Lock size</button>
+</div>
+<div class="ctlbar" role="group" aria-label="Touch controls">
+<button class="ctlbtn" id="ctlJoy" type="button" aria-pressed="true">🕹️ Joystick</button>
+<button class="ctlbtn" id="ctlArrows" type="button" aria-pressed="false">✚ Arrows</button>
+<button class="ctlbtn" id="ctlLock" type="button" aria-pressed="false" aria-label="Screen lock — stop the page moving while you swipe, and keep the screen awake">🔓 Screen lock</button>
+<button class="ctlbtn" id="ctlPause" type="button" aria-label="Pause">⏸️</button>
+</div>
+<div id="joystick" role="application" aria-label="Joystick — drag to steer the snake">
+<span class="jdir" style="left:50%;top:13%">⬆️</span><span class="jdir" style="left:50%;top:87%">⬇️</span><span class="jdir" style="left:13%;top:50%">⬅️</span><span class="jdir" style="left:87%;top:50%">➡️</span>
+<div id="joyKnob"><svg class="kernal-icon" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><g fill="#fff7dd" stroke="#e8b84b" stroke-width="2"><circle cx="15" cy="19" r="9"/><circle cx="25" cy="12" r="10"/><circle cx="35" cy="20" r="9"/><circle cx="19" cy="30" r="9"/><circle cx="32" cy="31" r="9"/></g><path fill="#ffb703" d="M18 27c2-5 12-5 14 0-1 7-5 11-7 11S19 34 18 27Z"/><circle cx="25" cy="31" r="3.5" fill="#e07b00"/></svg></div>
+</div>
+<p class="muted center" id="ctlHint" style="font-size:13px">🕹️ Drag to steer · 👆 swipe the board · ⌨️ WASD / arrows</p>
+<div class="dpad hidden" id="dpad" aria-label="Direction pad">
+<button id="dUp" aria-label="Up">⬆️</button>
+<button id="dLeft" aria-label="Left">⬅️</button>
+<button id="dPause" aria-label="Pause">⏸️</button>
+<button id="dRight" aria-label="Right">➡️</button>
+<button id="dDown" aria-label="Down">⬇️</button>
+</div>
+<div class="card center"><div class="row">
+<button class="btn small ghost" id="homeBtn" type="button" aria-label="Back to main screen">⬅️ Back to Main Screen</button>
+<button class="btn small ghost" id="newBtn">🔁 New game</button>
+<button class="btn small ghost" type="button" data-music-btn>🎵 Music: ON</button><button class="btn small ghost" type="button" data-music-track-btn>⏭️ Switch track</button>
+</div></div>
+</section>
+
+<div id="burst" class="hidden"></div>
+<footer>
+<div class="row">
+<button class="btn small gold" id="shareBtn">🔗 Share</button>
+<button class="btn small ghost" id="installBtn">📲 Install on Home Screen</button>
+<button type="button" data-pmf-suggest class="btn small gold">💡 Suggest a Game</button>
+<button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
+</div>
+<p style="margin-top:10px">PopMash Kernal Snake · a <a href="https://popmash.pages.dev/?src=kernalsnake">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.5.4</span></p>
+</footer>
+</div>
+<script>
+'use strict';
+var APP_VERSION='v1.5.4';
+var $=function(id){return document.getElementById(id)};
+//CORE START (pure logic, unit-tested headless)
+var GRID=18;
+var DIFFS={easy:{start:230,min:115,hearts:5,hazards:3,hazardMax:7,hazardEvery:6,starEvery:5,starTtl:42,powerups:true,winLength:30,label:'Easy'},medium:{start:170,min:85,hearts:3,hazards:4,hazardMax:7,hazardEvery:6,starEvery:5,starTtl:42,powerups:true,winLength:60,label:'Medium'},hard:{start:98,min:48,hearts:1,hazards:5,hazardMax:7,hazardEvery:6,starEvery:5,starTtl:42,powerups:true,winLength:120,label:'Hard'},extreme:{start:82,min:38,hearts:1,hazards:5,hazardMax:14,hazardEvery:10,starEvery:10,starTtl:30,powerups:false,winLength:150,label:'Extreme'}}; /* Extreme: unlock by beating Easy+Medium+Hard; 1 heart, faster, stars pop up less often, NO power-ups, raw corn 5 growing to 14 max */
+var SPEEDS=DIFFS; /* back-compat alias */
+function cellEq(a,b){return a.x===b.x&&a.y===b.y}
+function onSnake(snake,c,skipTail){var n=skipTail?snake.length-1:snake.length;
+ for(var i=0;i<n;i++)if(cellEq(snake[i],c))return true;return false}
+function onHazards(hazards,c){if(!hazards)return false;for(var i=0;i<hazards.length;i++)if(cellEq(hazards[i],c))return true;return false}
+function onCells(list,c){if(!list)return false;for(var i=0;i<list.length;i++)if(list[i]&&cellEq(list[i],c))return true;return false}
+var STAR_EXTRA_CHANCE=1; /* star is always a +2 star: always spawns 2 extra (marked +2 inside) */
+var MAX_EXTRA_FOODS=10;
+var MAX_HAZARDS=7; /* default cap; Extreme cap is 14 (see DIFFS) */
+var HAZARD_GROW_EVERY=6; /* +1 bad kernel every 6 extra snake length, gradually */
+var BAG_EVERY=10; /* popcorn bag power-up every 10 popped kernals */
+var INVINCIBLE_MS=10000; /* popcorn bag: 10 seconds unbreakable */
+function freeCell(snake,food,bonus,rng,hazards,extras){rng=rng||Math.random;
+ for(var t=0;t<400;t++){var c={x:Math.floor(rng()*GRID),y:Math.floor(rng()*GRID)};
+  if(!onSnake(snake,c)&&!(food&&cellEq(food,c))&&!(bonus&&cellEq(bonus,c))&&!onHazards(hazards,c)&&!onCells(extras,c))return c}
+ for(var y=0;y<GRID;y++)for(var x=0;x<GRID;x++){var c2={x:x,y:y};
+  if(!onSnake(snake,c2)&&!(food&&cellEq(food,c2))&&!(bonus&&cellEq(bonus,c2))&&!onHazards(hazards,c2)&&!onCells(extras,c2))return c2}
+ return null}
+function occupiedCells(s){var list=Array.isArray(s.extraFoods)?s.extraFoods.slice():[];if(s.bag)list.push(s.bag);return list}
+function isInvincible(s){return (s.invincibleMs||0)>0}
+function hazardTarget(s){var d=DIFFS[s.difficulty]||DIFFS.medium;
+ var effLen=(s.snake?s.snake.length:3)+Math.max(0,s.grow||0);
+ return Math.min(d.hazardMax||MAX_HAZARDS,d.hazards+Math.floor(Math.max(0,effLen-3)/(d.hazardEvery||HAZARD_GROW_EVERY)))}
+function syncHazards(s,rng,initial){ /* gradual raw-corn scaling with length; cap 7, Extreme cap 14 */
+ if(!Array.isArray(s.hazards))s.hazards=[];
+ var target=hazardTarget(s);
+ while(s.hazards.length>target)s.hazards.pop();
+ if(isInvincible(s))return s.hazards.length; /* cleared raw corn stays removed while unbreakable */
+ var added=0;
+ while(s.hazards.length<target&&(!added||initial)){
+  var h=null,head=s.snake&&s.snake[0];
+  for(var t=0;t<60&&!h;t++){var c=freeCell(s.snake,s.food,s.bonus,rng,s.hazards,occupiedCells(s));
+   if(!c)break;
+   /* don't pop a new bad kernel right in the snake's face */
+   if(!head||Math.abs(c.x-head.x)+Math.abs(c.y-head.y)>2)h=c}
+  if(!h)h=freeCell(s.snake,s.food,s.bonus,rng,s.hazards,occupiedCells(s));
+  if(!h)break;s.hazards.push(h);added++}
+ return s.hazards.length}
+function spawnBonus(s,rng){ /* golden star; always a +2 star, marked so the player can see it */
+ s.bonus=freeCell(s.snake,s.food,null,rng,s.hazards,occupiedCells(s));
+ s.bonusTtl=s.bonus?((DIFFS[s.difficulty]||{}).starTtl||42):0; /* Extreme stars pop up less often and vanish sooner */
+ s.bonusExtra=!!s.bonus; /* always 2 extra */
+ return s.bonus}
+function spawnBag(s,rng){ /* popcorn bag power-up: eat it to power up, then unbreakable for 10 seconds */
+ if((DIFFS[s.difficulty]||{}).powerups===false){s.bag=null;return null} /* Extreme: no power-ups */
+ if(s.bag)return s.bag;
+ var head=s.snake&&s.snake[0],fallback=null;
+ for(var t=0;t<80;t++){var c=freeCell(s.snake,s.food,s.bonus,rng,s.hazards,occupiedCells(s));
+  if(!c)break;
+  if(!fallback)fallback=c;
+  /* pop up nicely: not clipped on the board edge, not right in the snake's face,
+     and not touching raw corn so grabbing it is a fair run */
+  var clearOfCorn=true;
+  if(s.hazards)for(var i=0;i<s.hazards.length;i++)
+   if(Math.abs(c.x-s.hazards[i].x)+Math.abs(c.y-s.hazards[i].y)<=1)clearOfCorn=false;
+  if(c.x>0&&c.y>0&&c.x<GRID-1&&c.y<GRID-1&&clearOfCorn&&
+     (!head||Math.abs(c.x-head.x)+Math.abs(c.y-head.y)>=3)){s.bag=c;return s.bag}}
+ s.bag=fallback;
+ return s.bag}
+function winLength(s){return (DIFFS[s.difficulty]||DIFFS.medium).winLength}
+function checkWin(s){ /* reached the goal length for this difficulty */
+ if(s.snake&&s.snake.length>=winLength(s)){s.won=true;s.alive=false;s.cause='win';return true}
+ return false}
+function newState(difficulty,walls){
+ if(!DIFFS[difficulty])difficulty='medium';
+ var mid=Math.floor(GRID/2);
+ var s={snake:[{x:mid,y:mid},{x:mid-1,y:mid},{x:mid-2,y:mid}],
+  dir:{x:1,y:0},queue:[],food:null,extraFoods:[],bonus:null,bonusTtl:0,bonusExtra:false,bag:null,invincibleMs:0,hazards:[],
+  score:0,scoreV:2,eaten:0,grow:0,difficulty:difficulty,speed:difficulty,walls:walls,alive:true,won:false,cause:'',
+  hearts:DIFFS[difficulty].hearts,maxHearts:DIFFS[difficulty].hearts,
+  id:'snake:'+Date.now()+':'+Math.floor(Math.random()*1e6),lbRecorded:false};
+ s.food=freeCell(s.snake,null,null);
+ syncHazards(s,null,true);
+ return s}
+function normalizeState(s){ /* migrate saved runs from before difficulty/hearts */
+ var map={chill:'easy',classic:'medium',turbo:'hard'};
+ if(!DIFFS[s.difficulty])s.difficulty=map[s.speed]||'medium';
+ s.speed=s.difficulty;
+ if(s.scoreV!==2){s.score=Math.ceil((isFinite(s.score)?s.score:0)/10);s.scoreV=2} /* old popped kernals were +10, now +1 */
+ if(!isFinite(s.maxHearts)||s.maxHearts<1)s.maxHearts=DIFFS[s.difficulty].hearts;
+ if(!isFinite(s.hearts))s.hearts=s.maxHearts;
+ if(!Array.isArray(s.hazards))s.hazards=[];
+ if(!Array.isArray(s.extraFoods))s.extraFoods=[];
+ s.bonusExtra=!!s.bonus; /* star always gives 2 extra, incl. old saves */
+ if(s.difficulty==='extreme'){s.bag=null;s.invincibleMs=0;s.maxHearts=1;s.hearts=Math.min(1,isFinite(s.hearts)?s.hearts:1)} /* Extreme: 1 heart, no power-ups */
+ s.invincibleMs=isFinite(s.invincibleMs)?Math.max(0,Math.min(INVINCIBLE_MS,s.invincibleMs)):0;
+ if(!(s.bag&&isFinite(s.bag.x)&&isFinite(s.bag.y)&&s.bag.x>=0&&s.bag.y>=0&&s.bag.x<GRID&&s.bag.y<GRID&&!onSnake(s.snake,s.bag)))s.bag=null;
+ s.won=!!s.won;if(s.won){s.alive=false;s.cause='win'}
+ s.extraFoods=s.extraFoods.filter(function(c,i,a){return c&&isFinite(c.x)&&isFinite(c.y)&&
+  c.x>=0&&c.y>=0&&c.x<GRID&&c.y<GRID&&!onSnake(s.snake,c)&&!(s.food&&cellEq(s.food,c))&&
+  !(s.bonus&&cellEq(s.bonus,c))&&!(s.bag&&cellEq(s.bag,c))&&!onHazards(s.hazards,c)&&
+  a.findIndex(function(o){return o&&cellEq(o,c)})===i}).slice(0,MAX_EXTRA_FOODS);
+ syncHazards(s); /* trims old saves and scales to current length (max 7; Extreme 5-14) */
+ return s}
+function queueDir(s,d){var last=s.queue.length?s.queue[s.queue.length-1]:s.dir;
+ if((d.x===-last.x&&d.y===-last.y)||(d.x===last.x&&d.y===last.y))return false;
+ if(s.queue.length>=3)return false;s.queue.push({x:d.x,y:d.y});return true}
+function tickMs(s){var sp=DIFFS[s.difficulty]||DIFFS.medium;
+ return Math.max(sp.min,sp.start-s.eaten*3)}
+/* Advance one step. Returns event: '', 'eat', 'eat-extra', 'bonus', 'bonus-extra', 'bag', 'corn-clear', 'hurt', 'die', 'win'. */
+function ageInvincible(s){if(s.invincibleMs>0)s.invincibleMs=Math.max(0,s.invincibleMs-tickMs(s))}
+function step(s,rng){
+ if(!s.alive)return '';
+ var invincible=isInvincible(s);
+ if(s.queue.length)s.dir=s.queue.shift();
+ var head={x:s.snake[0].x+s.dir.x,y:s.snake[0].y+s.dir.y};
+ if(s.walls==='wrap'||invincible){head.x=(head.x+GRID)%GRID;head.y=(head.y+GRID)%GRID} /* unbreakable: walls wrap */
+ else if(head.x<0||head.y<0||head.x>=GRID||head.y>=GRID){
+  s.alive=false;s.cause='wall';return 'die'}
+ if(!Array.isArray(s.extraFoods))s.extraFoods=[];
+ var eatsFood=s.food&&cellEq(head,s.food);
+ var extraIdx=-1;for(var ei=0;ei<s.extraFoods.length;ei++)if(cellEq(head,s.extraFoods[ei]))extraIdx=ei;
+ var eatsBonus=s.bonus&&cellEq(head,s.bonus);
+ var eatsBag=s.bag&&cellEq(head,s.bag);
+ var hazardIdx=-1;if(s.hazards)for(var hi=0;hi<s.hazards.length;hi++)if(cellEq(head,s.hazards[hi]))hazardIdx=hi;
+ /* tail cell frees up unless growing this step */
+ if(!invincible&&onSnake(s.snake,head,!(s.grow>0||eatsFood||extraIdx>=0||eatsBonus||eatsBag))){ /* unbreakable: pass through yourself */
+  s.alive=false;s.cause='self';return 'die'}
+ s.snake.unshift(head);
+ if(eatsFood){s.score+=1; /* popped kernal is 1 point */s.eaten++;s.grow+=1;
+  s.food=freeCell(s.snake,null,s.bonus,rng,s.hazards,occupiedCells(s));
+  if(s.eaten%((DIFFS[s.difficulty]||{}).starEvery||5)===0&&!s.bonus)spawnBonus(s,rng); /* Extreme: stars pop up less often */
+  if(s.eaten%BAG_EVERY===0&&(DIFFS[s.difficulty]||{}).powerups!==false)spawnBag(s,rng) /* Extreme: no power-ups */
+  if(s.grow>0)s.grow--; else s.snake.pop();
+  ageInvincible(s);syncHazards(s,rng);
+  if(checkWin(s))return 'win';
+  return 'eat'}
+ if(extraIdx>=0){ /* extra popped kernal from a star: +1, grow 1, no replacement */
+  s.extraFoods.splice(extraIdx,1);s.score+=1;s.eaten++;s.grow+=1;
+  if(s.eaten%((DIFFS[s.difficulty]||{}).starEvery||5)===0&&!s.bonus)spawnBonus(s,rng); /* Extreme: stars pop up less often */
+  if(s.eaten%BAG_EVERY===0&&(DIFFS[s.difficulty]||{}).powerups!==false)spawnBag(s,rng) /* Extreme: no power-ups */;
+  if(s.grow>0)s.grow--; else s.snake.pop();
+  ageInvincible(s);syncHazards(s,rng);
+  if(checkWin(s))return 'win';
+  return 'eat-extra'}
+ if(eatsBonus){
+  s.score+=2;s.grow+=2; /* star is only 2 points */s.bonus=null;s.bonusTtl=0;s.bonusExtra=false;
+  var spawned=0;
+  /* star always gives exactly 2 extra popped kernals */
+  for(var k=0;k<2;k++){
+   var xf=freeCell(s.snake,s.food,null,rng,s.hazards,occupiedCells(s));
+   if(xf){s.extraFoods.push(xf);spawned++}}
+  s.lastBonusSpawned=spawned;
+  if(s.grow>0)s.grow--; else s.snake.pop();
+  ageInvincible(s);syncHazards(s,rng);
+  if(checkWin(s))return 'win';
+  return spawned?'bonus-extra':'bonus'}
+ if(eatsBag){ /* popcorn bag: unbreakable for 10 seconds, 0 points */
+  s.bag=null;s.invincibleMs=INVINCIBLE_MS;
+  if(s.grow>0)s.grow--; else s.snake.pop();
+  if(checkWin(s))return 'win';
+  return 'bag'}
+ if(hazardIdx>=0&&invincible){ /* unbreakable: eat raw corn for 0 points and remove it, no heart lost, no respawn */
+  s.hazards.splice(hazardIdx,1);
+  if(s.grow>0)s.grow--; else s.snake.pop();
+  ageInvincible(s);syncHazards(s,rng);
+  if(checkWin(s))return 'win';
+  return 'corn-clear'}
+ if(hazardIdx>=0){ /* raw corn: -1 point and lose 1 heart, no growth, raw corn respawns elsewhere */
+  s.score-=1; /* corn is negative one point */
+  s.hearts=Math.max(0,(isFinite(s.hearts)?s.hearts:s.maxHearts||1)-1);
+  s.hazards.splice(hazardIdx,1);
+  var nh=freeCell(s.snake,s.food,s.bonus,rng,s.hazards,occupiedCells(s));if(nh)s.hazards.push(nh);
+  if(s.grow>0)s.grow--; else s.snake.pop();
+  syncHazards(s,rng);
+  if(s.hearts<=0){s.alive=false;s.cause='kernel';return 'die'}
+  if(checkWin(s))return 'win';
+  return 'hurt'}
+ if(s.grow>0)s.grow--; else s.snake.pop();
+ ageInvincible(s);syncHazards(s,rng);
+ if(checkWin(s))return 'win';
+ if(s.bonus){s.bonusTtl--;if(s.bonusTtl<=0){s.bonus=null;s.bonusExtra=false}}
+ return ''}
+//CORE END
+
+/* --- Customizable snake body: styles + colours + patterns (saved in prefs) --- */
+var SNAKE_COLORS={
+ green:{label:'Green',light:'#b6ffce',main:'#12b76a',dark:'#0a7d4f',alt:'#fff3b0'},
+ gold:{label:'Gold',light:'#fff3b0',main:'#ffb703',dark:'#c47f00',alt:'#12b76a'},
+ pink:{label:'Pink',light:'#ffd1e8',main:'#ff2d96',dark:'#b80062',alt:'#fff3b0'},
+ cyan:{label:'Cyan',light:'#c8f7ff',main:'#00b8d9',dark:'#0077a8',alt:'#ff2d96'},
+ violet:{label:'Violet',light:'#e2d4ff',main:'#8b5cf6',dark:'#5b21b6',alt:'#ffd23c'},
+ orange:{label:'Orange',light:'#ffe0b8',main:'#f97316',dark:'#c2410c',alt:'#00b8d9'},
+ red:{label:'Red',light:'#ffc9c9',main:'#ef4444',dark:'#991b1b',alt:'#fff3b0'},
+ blue:{label:'Blue',light:'#bfdbfe',main:'#3b82f6',dark:'#1e40af',alt:'#ffd23c'}};
+var SNAKE_PATTERNS=['solid','stripes','rainbow','spots','gradient'];
+var SNAKE_STYLES=['sleek','bubbles','classic','scales','ribbon','blocks'];
+var SNAKE_STYLE_LABELS={sleek:'Sleek one-piece',bubbles:'Bubbles',classic:'Classic',scales:'Scales',ribbon:'Ribbon',blocks:'Blocks'};
+var SNAKE_HEADS=['classic','dragon','robot','alien','cat','pirate'];
+var SNAKE_HEAD_LABELS={classic:'Classic',dragon:'Dragon',robot:'Robot',alien:'Alien',cat:'Cat',pirate:'Pirate'};
+var SNAKE_HEAD_EMOJI={classic:'🐍',dragon:'🐲',robot:'🤖',alien:'👽',cat:'🐱',pirate:'🏴‍☠️'};
+var SNAKE_CROWNS=['none','gold','silver','jeweled','popcorn','flower'];
+var SNAKE_CROWN_LABELS={none:'No crown',gold:'Gold crown',silver:'Silver crown',jeweled:'Jeweled crown',popcorn:'Popcorn crown',flower:'Flower crown'};
+var SNAKE_CROWN_EMOJI={none:'',gold:'👑',silver:'👑',jeweled:'👑',popcorn:'🍿',flower:'🌸'};
+function segColors(i,t){ /* returns [light,main/dark,spotColour] for body segment i at length-fraction t */
+ var c=SNAKE_COLORS[prefs.bodyColor]||SNAKE_COLORS.green;
+ if(prefs.bodyPattern==='rainbow'){var h=(i*28)%360;
+  return ['hsl('+h+',95%,78%)','hsl('+h+',90%,45%)','hsl('+((h+180)%360)+',95%,70%)']}
+ if(prefs.bodyPattern==='stripes'&&Math.floor(i/2)%2===1)
+  return ['#ffffff',c.alt,c.main];
+ if(prefs.bodyPattern==='gradient'&&t>0.5)
+  return [c.alt,c.dark,c.light];
+ return [c.light,t<0.5?c.main:c.dark,c.alt]}
+var prefs={difficulty:'medium',walls:'solid',controls:'joystick',bodyColor:'green',bodyPattern:'solid',bodyStyle:'sleek',head:'classic',crown:'none',boardSize:100,boardSizeLocked:false,screenLock:false};
+try{var p=JSON.parse(localStorage.getItem('popmash_snake_prefs')||'null');
+ if(p&&DIFFS[p.difficulty])prefs.difficulty=p.difficulty;
+ else if(p&&p.speed)prefs.difficulty={chill:'easy',classic:'medium',turbo:'hard'}[p.speed]||'medium';
+ if(p&&(p.walls==='solid'||p.walls==='wrap'))prefs.walls=p.walls;
+ if(p&&(p.controls==='joystick'||p.controls==='arrows'))prefs.controls=p.controls;
+ if(p&&SNAKE_COLORS[p.bodyColor])prefs.bodyColor=p.bodyColor;
+ if(p&&SNAKE_PATTERNS.indexOf(p.bodyPattern)>=0)prefs.bodyPattern=p.bodyPattern;
+ if(p&&SNAKE_STYLES.indexOf(p.bodyStyle)>=0)prefs.bodyStyle=p.bodyStyle;
+ if(p&&SNAKE_HEADS.indexOf(p.head)>=0)prefs.head=p.head;
+ if(p&&SNAKE_CROWNS.indexOf(p.crown)>=0)prefs.crown=p.crown;
+ if(p&&isFinite(p.boardSize))prefs.boardSize=Math.max(55,Math.min(150,Math.round(p.boardSize)));
+ if(p)prefs.boardSizeLocked=!!p.boardSizeLocked;
+ /* screenLock is NOT restored: the screen can move by default on every return; it locks when play starts */
+}catch(e){}
+function savePrefs(){try{var o={};for(var k in prefs)if(k!=='screenLock')o[k]=prefs[k];localStorage.setItem('popmash_snake_prefs',JSON.stringify(o))}catch(e){}} /* screenLock never saved: move by default */
+var best=0;try{best=parseInt(localStorage.getItem('popmash_snake_best')||'0',10)||0;
+ if(localStorage.getItem('popmash_snake_score_v2')!=='1'){best=Math.ceil(best/10);localStorage.setItem('popmash_snake_best',String(best));localStorage.setItem('popmash_snake_score_v2','1')}}catch(e){}
+/* --- Level wins: beat Easy + Medium + Hard to unlock Extreme --- */
+var levelWins={easy:false,medium:false,hard:false,extreme:false};
+try{var lw=JSON.parse(localStorage.getItem('popmash_snake_wins')||'null');
+ if(lw)['easy','medium','hard','extreme'].forEach(function(k){levelWins[k]=!!lw[k]})}catch(e){}
+function extremeUnlocked(){return !!(levelWins.easy&&levelWins.medium&&levelWins.hard)}
+function recordLevelWin(diff){var was=extremeUnlocked();
+ if(levelWins.hasOwnProperty(diff))levelWins[diff]=true;
+ try{localStorage.setItem('popmash_snake_wins',JSON.stringify(levelWins))}catch(e){}
+ return !was&&extremeUnlocked()} /* true only on the win that unlocks Extreme */
+var soundOn=true;try{soundOn=localStorage.getItem('popmash_snake_sound')!=='off'}catch(e){}
+var actx=null;
+function sfx(kind){if(!soundOn)return;
+ try{actx=actx||new (window.AudioContext||window.webkitAudioContext)();
+  if(actx.state==='suspended')actx.resume();
+  var t=actx.currentTime,notes={tap:[520],eat:[660,880],bonus:[880,1174,1568],hurt:[392,311,262],power:[523,659,784,1046],clear:[784,1046],die:[320,220,140],start:[523,659,784],count:[440]}[kind]||[520];
+  notes.forEach(function(f,i){var o=actx.createOscillator(),g=actx.createGain();
+   o.type=kind==='die'?'sawtooth':'sine';o.frequency.value=f;
+   g.gain.setValueAtTime(0.12,t+i*0.09);g.gain.exponentialRampToValueAtTime(0.001,t+i*0.09+0.16);
+   o.connect(g);g.connect(actx.destination);o.start(t+i*0.09);o.stop(t+i*0.09+0.18)});
+ }catch(e){}}
+function burst(emoji){var b=$('burst');b.innerHTML='<span>'+emoji+'</span>';
+ b.classList.remove('hidden');setTimeout(function(){b.classList.add('hidden');b.innerHTML=''},1150)}
+
+var G=null,timer=null,paused=false,started=false,phase='idle',countTimer=null;
+var bagSeenKey=null,bagSpawnAt=0,animId=null;
+var REDUCED_MOTION=!!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches);
+var cv=$('board'),ctx=cv.getContext('2d'),CELL=cv.width/GRID;
+
+/* --- Snake body styles: sleek one-piece / bubbles / classic / scales / ribbon / blocks --- */
+//BODYSTYLE START
+function drawSnakeBody(){
+ var snake=G.snake,n=snake.length;if(n<2)return;
+ var style=SNAKE_STYLES.indexOf(prefs.bodyStyle)>=0?prefs.bodyStyle:'sleek',inv=isInvincible(G);
+ function pt(i){return{x:snake[i].x*CELL+CELL/2,y:snake[i].y*CELL+CELL/2}}
+ function rad(i){var t=n>1?i/(n-1):0;return CELL*(0.46-0.15*t)}
+ function adjacent(a,b){return Math.abs(a.x-b.x)+Math.abs(a.y-b.y)===1}
+ function spots(i,p){if(prefs.bodyPattern!=='spots')return;
+  var sc=segColors(i,n>1?i/(n-1):0);ctx.fillStyle=sc[2];
+  [[-0.16,-0.12,0.10],[0.18,0.05,0.08],[-0.02,0.22,0.07]].forEach(function(o){
+   ctx.beginPath();ctx.arc(p.x+o[0]*CELL,p.y+o[1]*CELL,CELL*o[2],0,7);ctx.fill()})}
+ function roundRectPath(x,y,w,h,r){ctx.beginPath();
+  ctx.moveTo(x+r,y);ctx.lineTo(x+w-r,y);ctx.arcTo(x+w,y,x+w,y+r,r);
+  ctx.lineTo(x+w,y+h-r);ctx.arcTo(x+w,y+h,x+w-r,y+h,r);
+  ctx.lineTo(x+r,y+h);ctx.arcTo(x,y+h,x,y+h-r,r);
+  ctx.lineTo(x,y+r);ctx.arcTo(x,y,x+r,y,r);ctx.closePath()}
+ if(style==='sleek'||style==='ribbon'){
+  /* one continuous tapered piece: thick round-joined strokes tail-to-head, no segment circles showing */
+  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';
+  if(inv){ctx.shadowColor='rgba(255,210,60,.95)';ctx.shadowBlur=18+8*Math.sin(Date.now()/90)}
+  var wide=style==='ribbon'?0.74:0.94;
+  for(var i=n-1;i>=1;i--){
+   if(!adjacent(snake[i],snake[i-1]))continue; /* wrap jump: never streak across the board */
+   var a=pt(i),b=pt(i-1),sc=segColors(i,n>1?i/(n-1):0);
+   var w=(rad(i)+rad(i-1))*wide;
+   ctx.strokeStyle='rgba(0,0,0,.30)';ctx.lineWidth=w+3;
+   ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+   if(inv){ctx.strokeStyle='rgba(0,220,255,.55)';ctx.lineWidth=w+1.5;
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke()}
+   ctx.strokeStyle=sc[1];ctx.lineWidth=w;
+   ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();
+   /* glossy highlight running along the top of the one piece */
+   var dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,off=w*0.20;
+   ctx.strokeStyle='rgba(255,255,255,.40)';ctx.lineWidth=Math.max(2,w*0.20);
+   ctx.beginPath();ctx.moveTo(a.x+nx*off,a.y+ny*off);ctx.lineTo(b.x+nx*off,b.y+ny*off);ctx.stroke();
+   if(style==='ribbon'){ctx.strokeStyle=sc[0];ctx.lineWidth=3;ctx.setLineDash([6,5]);
+    ctx.beginPath();ctx.moveTo(a.x,a.y);ctx.lineTo(b.x,b.y);ctx.stroke();ctx.setLineDash([])}}
+  /* smooth same-colour joints + tapered tail cap so corners stay one piece */
+  for(var j=n-1;j>=1;j--){var p=pt(j),sc2=segColors(j,n>1?j/(n-1):0);
+   ctx.fillStyle=sc2[1];ctx.beginPath();ctx.arc(p.x,p.y,rad(j)*wide,0,7);ctx.fill();spots(j,p)}
+  ctx.restore();return}
+ for(var k=n-1;k>=1;k--){
+  var q=pt(k),r=rad(k),sc3=segColors(k,n>1?k/(n-1):0),t=n>1?k/(n-1):0;
+  var grad=ctx.createRadialGradient(q.x-r*0.4,q.y-r*0.4,r*0.2,q.x,q.y,r*1.15);
+  grad.addColorStop(0,sc3[0]);grad.addColorStop(1,sc3[1]);
+  if(inv){ctx.save();ctx.shadowColor='rgba(255,210,60,.95)';ctx.shadowBlur=16+8*Math.sin(Date.now()/90);
+   ctx.strokeStyle='rgba(0,220,255,.85)';ctx.lineWidth=2.5;
+   ctx.beginPath();ctx.arc(q.x,q.y,r+2.5,0,7);ctx.stroke();ctx.restore()}
+  if(style==='bubbles'){
+   var br=r*(k%2?1.10:0.90); /* alternating bubble sizes */
+   ctx.save();ctx.globalAlpha=0.84;ctx.fillStyle=grad;
+   ctx.beginPath();ctx.arc(q.x,q.y,br,0,7);ctx.fill();ctx.restore();
+   ctx.strokeStyle='rgba(255,255,255,.80)';ctx.lineWidth=2;
+   ctx.beginPath();ctx.arc(q.x,q.y,br,0,7);ctx.stroke();
+   ctx.fillStyle='rgba(255,255,255,.85)';
+   ctx.beginPath();ctx.arc(q.x-br*0.36,q.y-br*0.40,br*0.20,0,7);ctx.fill();
+   ctx.fillStyle='rgba(255,255,255,.45)';
+   ctx.beginPath();ctx.arc(q.x+br*0.34,q.y+br*0.38,br*0.10,0,7);ctx.fill()}
+  else if(style==='scales'){
+   var ang=adjacent(snake[k],snake[k-1])?Math.atan2(snake[k-1].y-snake[k].y,snake[k-1].x-snake[k].x):0;
+   ctx.save();ctx.translate(q.x,q.y);ctx.rotate(ang);
+   ctx.fillStyle=grad;ctx.beginPath();ctx.ellipse(0,0,r*1.18,r*0.94,0,0,7);ctx.fill();
+   ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1.6;ctx.stroke();
+   ctx.strokeStyle=sc3[2];ctx.globalAlpha=0.55;ctx.lineWidth=2;
+   ctx.beginPath();ctx.arc(-r*0.15,0,r*0.62,-1.15,1.15);ctx.stroke();
+   ctx.beginPath();ctx.arc(-r*0.45,0,r*0.62,-1.15,1.15);ctx.stroke();
+   ctx.restore()}
+  else if(style==='blocks'){
+   var bang=adjacent(snake[k],snake[k-1])?Math.atan2(snake[k-1].y-snake[k].y,snake[k-1].x-snake[k].x):0;
+   ctx.save();ctx.translate(q.x,q.y);ctx.rotate(bang+(k%2?0.10:-0.10));
+   ctx.fillStyle=grad;roundRectPath(-r*0.92,-r*0.92,r*1.84,r*1.84,r*0.38);ctx.fill();
+   ctx.strokeStyle='rgba(0,0,0,.35)';ctx.lineWidth=1.6;ctx.stroke();
+   ctx.fillStyle='rgba(255,255,255,.28)';
+   roundRectPath(-r*0.55,-r*0.55,r*1.10,r*0.55,r*0.25);ctx.fill();
+   ctx.restore()}
+  else{ /* classic segmented circles */
+   ctx.fillStyle=grad;ctx.beginPath();ctx.arc(q.x,q.y,r,0,7);ctx.fill()}
+  spots(k,q)}
+}
+//BODYSTYLE END
+function drawCrown(cx,cy,hr,type){
+ if(!type||type==='none')return;
+ var y=cy-hr*1.02,w=hr*1.15,h=hr*0.72;
+ ctx.save();ctx.translate(cx,y);ctx.rotate(-0.10);
+ ctx.shadowColor='rgba(0,0,0,.45)';ctx.shadowBlur=4;ctx.shadowOffsetY=2;
+ if(type==='popcorn'){
+  ctx.fillStyle='#e63946';ctx.beginPath();ctx.moveTo(-w*0.42,0);ctx.lineTo(w*0.42,0);ctx.lineTo(w*0.30,h*0.62);ctx.lineTo(-w*0.30,h*0.62);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#ffffff';[-0.28,0,0.28].forEach(function(o){ctx.fillRect(o*w-w*0.07,0,w*0.14,h*0.60)});
+  ctx.shadowBlur=0;[[-0.34,-0.10,0.30],[-0.10,-0.30,0.36],[0.16,-0.28,0.34],[0.36,-0.08,0.28],[0.02,-0.08,0.32]].forEach(function(o){
+   ctx.fillStyle='#fff7dd';ctx.beginPath();ctx.arc(o[0]*w,o[1]*h,hr*o[2],0,7);ctx.fill();
+   ctx.strokeStyle='#e8b84b';ctx.lineWidth=1.4;ctx.stroke()});
+ }else if(type==='flower'){
+  ctx.shadowBlur=0;
+  for(var i=0;i<7;i++){var a=Math.PI*(0.08+0.84*i/6),fx=Math.cos(a)*w*0.48,fy=-Math.sin(a)*h*0.72;
+   ctx.fillStyle=i%2?'#ff8fab':'#ffd1e8';ctx.beginPath();ctx.arc(fx,fy,hr*0.20,0,7);ctx.fill();
+   ctx.fillStyle='#ffb703';ctx.beginPath();ctx.arc(fx,fy,hr*0.08,0,7);ctx.fill()}
+  ctx.strokeStyle='#12b76a';ctx.lineWidth=3;ctx.beginPath();ctx.arc(0,h*0.18,w*0.48,Math.PI*1.08,Math.PI*1.92);ctx.stroke();
+ }else{
+  var main=type==='silver'?'#dbe4f0':'#ffd23c',dark=type==='silver'?'#8fa3bd':'#c47f00',light=type==='silver'?'#ffffff':'#fff3b0';
+  var g=ctx.createLinearGradient(0,-h,0,h*0.6);g.addColorStop(0,light);g.addColorStop(0.55,main);g.addColorStop(1,dark);
+  ctx.fillStyle=g;ctx.strokeStyle=dark;ctx.lineWidth=1.6;ctx.beginPath();
+  ctx.moveTo(-w*0.52,h*0.48);ctx.lineTo(-w*0.52,-h*0.28);ctx.lineTo(-w*0.26,h*0.08);ctx.lineTo(0,-h*0.62);
+  ctx.lineTo(w*0.26,h*0.08);ctx.lineTo(w*0.52,-h*0.28);ctx.lineTo(w*0.52,h*0.48);ctx.closePath();ctx.fill();ctx.stroke();
+  ctx.fillRect(-w*0.52,h*0.34,w*1.04,h*0.20);ctx.strokeRect(-w*0.52,h*0.34,w*1.04,h*0.20);
+  ctx.shadowBlur=0;
+  var gems=type==='jeweled'?['#ff2d55','#00b8d9','#8b5cf6']:type==='silver'?['#00b8d9','#ff2d96','#00b8d9']:['#ff2d55','#12b76a','#3b82f6'];
+  [-0.32,0,0.32].forEach(function(o,i){ctx.fillStyle=gems[i];ctx.beginPath();ctx.arc(o*w,h*0.43,hr*(type==='jeweled'?0.13:0.10),0,7);ctx.fill();
+   ctx.fillStyle='rgba(255,255,255,.85)';ctx.beginPath();ctx.arc(o*w-hr*0.04,h*0.39,hr*0.035,0,7);ctx.fill()});
+  [-0.52,0,0.52].forEach(function(o,i){ctx.fillStyle=main;ctx.beginPath();ctx.arc(o*w,i===1?-h*0.68:-h*0.34,hr*0.11,0,7);ctx.fill();ctx.stroke()});
+ }
+ ctx.restore()}
+function draw(){
+ ctx.fillStyle='#0d1238';ctx.fillRect(0,0,cv.width,cv.height);
+ /* checkerboard grid background on Easy only — Medium/Hard play on a plain board to make judging position harder */
+ if((G?G.difficulty:prefs.difficulty)==='easy'){ctx.fillStyle='rgba(255,255,255,.045)';
+  for(var y=0;y<GRID;y++)for(var x=0;x<GRID;x++)
+   if((x+y)%2===0)ctx.fillRect(x*CELL,y*CELL,CELL,CELL)}
+ if(!G)return;
+ ctx.textAlign='center';ctx.textBaseline='middle';
+ function drawPopcorn(cell,extra,phaseOff){var bob=Math.sin(Date.now()/180+phaseOff)*1.6,
+   fx=cell.x*CELL+CELL/2,fy=cell.y*CELL+CELL/2+bob,fr=CELL*(0.34+0.025*Math.sin(Date.now()/160+phaseOff));
+  /* extra popped kernals from a star look exactly like the regular one — no green ring */
+  ctx.fillStyle='rgba(255,210,60,.22)';
+  ctx.beginPath();ctx.arc(fx,fy,CELL*0.48,0,7);ctx.fill()
+  ctx.fillStyle='#fff7dd';[[-0.55,-0.25],[0,-0.62],[0.55,-0.25],[-0.35,0.35],[0.35,0.35]].forEach(function(o){ctx.beginPath();ctx.arc(fx+o[0]*fr,fy+o[1]*fr,fr*0.72,0,7);ctx.fill()});
+  ctx.fillStyle='#ffb703';ctx.beginPath();ctx.arc(fx,fy+fr*0.18,fr*0.48,0,7);ctx.fill();
+  ctx.fillStyle='#e07b00';ctx.beginPath();ctx.arc(fx,fy+fr*0.28,fr*0.22,0,7);ctx.fill()}
+ if(G.food)drawPopcorn(G.food,false,0);
+ if(G.extraFoods)G.extraFoods.forEach(function(c,i){drawPopcorn(c,true,i*1.9)});
+ if(G.bonus){var starNow=Date.now(),pulse=0.95+0.22*Math.sin(starNow/110),
+   bx=G.bonus.x*CELL+CELL/2,by=G.bonus.y*CELL+CELL/2+1;
+  /* BRIGHT star: big white-gold halo, shining rays, strong glow so it pops on the dark board */
+  var sg=ctx.createRadialGradient(bx,by,1,bx,by,CELL*0.88);
+  sg.addColorStop(0,'rgba(255,252,214,.98)');sg.addColorStop(0.35,'rgba(255,224,92,.72)');
+  sg.addColorStop(0.7,'rgba(255,190,30,.30)');sg.addColorStop(1,'rgba(255,190,30,0)');
+  ctx.fillStyle=sg;ctx.beginPath();ctx.arc(bx,by,CELL*0.88,0,7);ctx.fill();
+  ctx.save();ctx.strokeStyle='rgba(255,244,180,.95)';ctx.lineWidth=2.5;ctx.lineCap='round';
+  ctx.shadowColor='rgba(255,215,0,1)';ctx.shadowBlur=14;
+  for(var ray=0;ray<8;ray++){var ra=ray*Math.PI/4+starNow/900,
+    r1=CELL*0.52,r2=CELL*(0.72+0.08*Math.sin(starNow/130+ray));
+   ctx.beginPath();ctx.moveTo(bx+Math.cos(ra)*r1,by+Math.sin(ra)*r1);
+   ctx.lineTo(bx+Math.cos(ra)*r2,by+Math.sin(ra)*r2);ctx.stroke()}
+  ctx.restore();
+  ctx.save();ctx.shadowColor='rgba(255,215,0,1)';ctx.shadowBlur=28+10*Math.sin(starNow/110);
+  try{ctx.filter='brightness(1.45) saturate(1.5)'}catch(e){}
+  ctx.font=(CELL*(pulse+0.28))+'px serif';
+  ctx.fillText('🌟',bx,by);ctx.fillText('🌟',bx,by); /* drawn twice = extra bright */
+  ctx.restore();
+  if(G.bonusExtra){ /* '+2' written inside the star */
+   ctx.font='900 '+(CELL*0.42)+'px system-ui,sans-serif';
+   ctx.lineWidth=3.5;ctx.strokeStyle='rgba(255,255,255,.98)';
+   ctx.strokeText('+2',bx,by+1);
+   ctx.fillStyle='#7a3d00';ctx.fillText('+2',bx,by+1)}}
+ if(G.bag){var nowMs=Date.now(),bagKey=G.bag.x+','+G.bag.y;
+  if(bagKey!==bagSeenKey){bagSeenKey=bagKey;bagSpawnAt=nowMs}
+  var bagAge=REDUCED_MOTION?9999:nowMs-bagSpawnAt,
+   gx=G.bag.x*CELL+CELL/2,gy=G.bag.y*CELL+CELL/2+Math.sin(nowMs/420)*1.4;
+  /* expanding rings as it pops up */
+  if(bagAge<750){for(var ri=0;ri<2;ri++){var rp=(bagAge-ri*180)/750;
+    if(rp>0&&rp<1){ctx.strokeStyle='rgba(255,210,60,'+(0.75*(1-rp)).toFixed(3)+')';
+     ctx.lineWidth=3;ctx.beginPath();ctx.arc(gx,gy,CELL*(0.25+0.95*rp),0,7);ctx.stroke()}}}
+  /* BRIGHT gold halo + pulsing ring so the bag pops on the dark board */
+  var halo=ctx.createRadialGradient(gx,gy,2,gx,gy,CELL*0.92);
+  halo.addColorStop(0,'rgba(255,252,214,.95)');halo.addColorStop(0.35,'rgba(255,224,92,.68)');
+  halo.addColorStop(0.7,'rgba(255,190,30,.28)');halo.addColorStop(1,'rgba(255,190,30,0)');
+  ctx.fillStyle=halo;ctx.beginPath();ctx.arc(gx,gy,CELL*0.92,0,7);ctx.fill();
+  ctx.save();ctx.strokeStyle='rgba(255,240,170,'+(0.65+0.35*Math.sin(nowMs/180)).toFixed(3)+')';
+  ctx.lineWidth=3;ctx.shadowColor='rgba(255,215,0,1)';ctx.shadowBlur=16;
+  ctx.beginPath();ctx.arc(gx,gy,CELL*(0.58+0.05*Math.sin(nowMs/180)),0,7);ctx.stroke();ctx.restore();
+  /* twinkling sparkles around the bag the whole time it is on the board */
+  ctx.save();ctx.strokeStyle='rgba(255,250,205,.98)';ctx.lineWidth=2.5;ctx.lineCap='round';
+  ctx.shadowColor='rgba(255,215,0,1)';ctx.shadowBlur=12;
+  for(var tw=0;tw<6;tw++){var ta=tw*Math.PI/3+nowMs/700,td=CELL*0.72,
+    tx2=gx+Math.cos(ta)*td,ty2=gy+Math.sin(ta)*td,tl=CELL*(0.07+0.05*Math.sin(nowMs/140+tw*1.7));
+   if(tl>0){ctx.beginPath();ctx.moveTo(tx2-tl,ty2);ctx.lineTo(tx2+tl,ty2);
+    ctx.moveTo(tx2,ty2-tl);ctx.lineTo(tx2,ty2+tl);ctx.stroke()}}
+  ctx.restore();
+  /* little shadow so it sits on the board */
+  ctx.fillStyle='rgba(0,0,0,.30)';ctx.beginPath();
+  ctx.ellipse(gx,gy+CELL*0.40,CELL*0.30,CELL*0.10,0,0,7);ctx.fill();
+  /* pop-in: springs from small, overshoots a touch, settles — then a gentle pulse */
+  var popT=Math.min(1,bagAge/450),back=1+2.2*Math.pow(popT-1,3)+1.2*Math.pow(popT-1,2),
+   bagScale=(popT<1?Math.max(0.01,back):1)*(1+0.045*Math.sin(nowMs/380));
+  ctx.save();ctx.translate(gx,gy);ctx.rotate(Math.sin(nowMs/520)*0.05);ctx.scale(bagScale,bagScale);
+  ctx.shadowColor='rgba(255,215,0,1)';ctx.shadowBlur=30+10*Math.sin(nowMs/160);
+  try{ctx.filter='brightness(1.4) saturate(1.45)'}catch(e){}
+  ctx.font=(CELL*1.14)+'px serif';ctx.fillText('🍿',0,1);ctx.fillText('🍿',0,1);ctx.restore();
+  /* sparkles burst out while it pops in */
+  if(bagAge<900){ctx.strokeStyle='rgba(255,243,176,'+(0.9*(1-bagAge/900)).toFixed(3)+')';
+   ctx.lineWidth=2;ctx.lineCap='round';
+   for(var si=0;si<6;si++){var sa=si*Math.PI/3+0.5,sd=CELL*(0.35+0.55*(bagAge/900)),
+     sx=gx+Math.cos(sa)*sd,sy=gy+Math.sin(sa)*sd,sl=CELL*0.10;
+    ctx.beginPath();ctx.moveTo(sx-sl,sy);ctx.lineTo(sx+sl,sy);
+    ctx.moveTo(sx,sy-sl);ctx.lineTo(sx,sy+sl);ctx.stroke()}}}
+ else bagSeenKey=null;
+ if(G.hazards)G.hazards.forEach(function(h,hi){var hx=h.x*CELL+CELL/2,hy=h.y*CELL+CELL/2+Math.sin(Date.now()/210+hi*1.7)*1.3;
+  var hp=0.5+0.5*Math.sin(Date.now()/190+hi*1.7);
+  ctx.strokeStyle='rgba(255,45,85,'+(0.35+0.45*hp)+')';ctx.lineWidth=2;
+  ctx.beginPath();ctx.arc(hx,hy,CELL*(0.40+0.07*hp),0,7);ctx.stroke();
+  ctx.fillStyle='rgba(255,45,85,'+(0.08+0.10*hp)+')';ctx.beginPath();ctx.arc(hx,hy,CELL*0.42,0,7);ctx.fill();
+  ctx.save();ctx.translate(hx,hy);ctx.rotate(0.5+Math.sin(Date.now()/260+hi)*0.14);var hs=1+0.08*hp;ctx.scale(hs,hs);
+  ctx.fillStyle='#8a4b00';ctx.beginPath();ctx.ellipse(0,0,CELL*0.20,CELL*0.34,0,0,7);ctx.fill();
+  ctx.fillStyle='#f5a623';ctx.beginPath();ctx.ellipse(0,-CELL*0.04,CELL*0.15,CELL*0.28,0,0,7);ctx.fill();
+  ctx.fillStyle='#ffd23c';ctx.beginPath();ctx.ellipse(-CELL*0.05,-CELL*0.13,CELL*0.06,CELL*0.13,0,0,7);ctx.fill();
+  ctx.strokeStyle='rgba(0,0,0,.55)';ctx.lineWidth=1.5;ctx.beginPath();ctx.ellipse(0,0,CELL*0.20,CELL*0.34,0,0,7);ctx.stroke();
+  ctx.restore()});
+ drawSnakeBody();
+ var c=G.snake[0],r=CELL*0.46,cx=c.x*CELL+CELL/2,cy=c.y*CELL+CELL/2;
+ var grad=ctx.createRadialGradient(cx-r*0.4,cy-r*0.4,r*0.2,cx,cy,r);
+ grad.addColorStop(0,'#fff3b0');grad.addColorStop(1,'#ffb703');
+ if(isInvincible(G)){ctx.save();ctx.shadowColor='rgba(255,210,60,.95)';ctx.shadowBlur=18+8*Math.sin(Date.now()/90);
+  ctx.strokeStyle='rgba(0,220,255,.85)';ctx.lineWidth=2.5;ctx.beginPath();ctx.arc(cx,cy,r+2.5,0,7);ctx.stroke();ctx.restore()}
+ ctx.fillStyle=grad;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.fill();
+  { /* cartoon head: chosen head style + crown; face turns with direction */
+   var d=G.dir||{x:1,y:0},px=-d.y,py=d.x,blink=(Date.now()%3400)<130;
+   var hr=r*1.18,headStyle=SNAKE_HEADS.indexOf(prefs.head)>=0?prefs.head:'classic';
+   var headCols={classic:['#fff3b0','#ffb703'],dragon:['#b6ffce','#12b76a'],robot:['#f4f7fb','#9fb2c8'],alien:['#d9ffd0','#57cc4a'],cat:['#ffe0b8','#f97316'],pirate:['#fff3b0','#e8a33d']}[headStyle];
+   var hg=ctx.createRadialGradient(cx-hr*0.4,cy-hr*0.4,hr*0.2,cx,cy,hr);
+   hg.addColorStop(0,headCols[0]);hg.addColorStop(1,headCols[1]);
+   /* ears / horns / antennae behind the head */
+   if(headStyle==='cat'){ctx.fillStyle=headCols[1];ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1.4;
+    [-1,1].forEach(function(side){ctx.beginPath();
+     ctx.moveTo(cx+px*side*hr*0.72-d.x*hr*0.10,cy+py*side*hr*0.72-d.y*hr*0.10);
+     ctx.lineTo(cx+px*side*hr*1.02-d.x*hr*0.72,cy+py*side*hr*1.02-d.y*hr*0.72);
+     ctx.lineTo(cx+px*side*hr*0.28-d.x*hr*0.78,cy+py*side*hr*0.28-d.y*hr*0.78);
+     ctx.closePath();ctx.fill();ctx.stroke();
+     ctx.fillStyle='#ffb3c8';ctx.beginPath();ctx.arc(cx+px*side*hr*0.62-d.x*hr*0.52,cy+py*side*hr*0.62-d.y*hr*0.52,hr*0.13,0,7);ctx.fill();ctx.fillStyle=headCols[1]})}
+   if(headStyle==='dragon'){ctx.fillStyle='#fff7dd';ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1.3;
+    [-1,1].forEach(function(side){ctx.beginPath();
+     ctx.moveTo(cx+px*side*hr*0.55-d.x*hr*0.55,cy+py*side*hr*0.55-d.y*hr*0.55);
+     ctx.lineTo(cx+px*side*hr*0.92-d.x*hr*1.25,cy+py*side*hr*0.92-d.y*hr*1.25);
+     ctx.lineTo(cx+px*side*hr*0.18-d.x*hr*0.88,cy+py*side*hr*0.18-d.y*hr*0.88);
+     ctx.closePath();ctx.fill();ctx.stroke()})}
+   if(headStyle==='robot'||headStyle==='alien'){
+    ctx.strokeStyle=headStyle==='robot'?'#7d93ad':'#2f9e2c';ctx.lineWidth=3;ctx.lineCap='round';
+    [-1,1].forEach(function(side){var ax=cx+px*side*hr*0.42-d.x*hr*0.72,ay=cy+py*side*hr*0.42-d.y*hr*0.72;
+     ctx.beginPath();ctx.moveTo(cx+px*side*hr*0.30-d.x*hr*0.82,cy+py*side*hr*0.30-d.y*hr*0.82);ctx.lineTo(ax,ay);ctx.stroke();
+     ctx.fillStyle=headStyle==='robot'?'#ff2d55':'#ffd23c';ctx.beginPath();ctx.arc(ax,ay,hr*0.15,0,7);ctx.fill()})}
+   /* head shape */
+   ctx.fillStyle=hg;ctx.strokeStyle='rgba(0,0,0,.25)';ctx.lineWidth=1.5;
+   if(headStyle==='robot'){var rw=hr*1.85;ctx.beginPath();
+    if(ctx.roundRect)ctx.roundRect(cx-rw/2,cy-rw/2,rw,rw,hr*0.38);else ctx.rect(cx-rw/2,cy-rw/2,rw,rw);
+    ctx.fill();ctx.stroke();
+    ctx.fillStyle='#7d93ad';[-1,1].forEach(function(side){ctx.beginPath();
+     ctx.arc(cx+px*side*hr*0.98,cy+py*side*hr*0.98,hr*0.20,0,7);ctx.fill()})}
+   else if(headStyle==='alien'){ctx.save();ctx.translate(cx,cy);ctx.rotate(Math.atan2(d.y,d.x));
+    ctx.beginPath();ctx.ellipse(0,0,hr*1.02,hr*1.22,0,0,7);ctx.fill();ctx.stroke();ctx.restore()}
+   else{ctx.beginPath();ctx.arc(cx,cy,hr,0,7);ctx.fill();ctx.stroke()}
+   /* pirate bandana */
+   if(headStyle==='pirate'){ctx.save();ctx.beginPath();ctx.arc(cx,cy,hr,0,7);ctx.clip();
+    ctx.fillStyle='#c9184a';ctx.beginPath();ctx.arc(cx-d.x*hr*0.25,cy-d.y*hr*0.25-hr*0.55,hr*0.95,0,7);ctx.fill();
+    ctx.fillStyle='#ffffff';ctx.font='bold '+Math.round(hr*0.52)+'px sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';
+    ctx.fillText('☠',cx-d.x*hr*0.10,cy-hr*0.62);ctx.restore();
+    ctx.strokeStyle='rgba(0,0,0,.25)';ctx.beginPath();ctx.arc(cx,cy,hr,0,7);ctx.stroke()}
+   /* dragon snout + nostrils / cat nose + whiskers */
+   if(headStyle==='dragon'){ctx.fillStyle='rgba(255,247,221,.85)';ctx.beginPath();
+    ctx.ellipse(cx+d.x*hr*0.62,cy+d.y*hr*0.62,hr*0.42,hr*0.30,Math.atan2(d.y,d.x),0,7);ctx.fill();
+    ctx.fillStyle='#0a7d4f';[-1,1].forEach(function(side){ctx.beginPath();
+     ctx.arc(cx+d.x*hr*0.82+px*side*hr*0.16,cy+d.y*hr*0.82+py*side*hr*0.16,hr*0.055,0,7);ctx.fill()})}
+   if(headStyle==='cat'){ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=1.6;ctx.lineCap='round';
+    [-1,1].forEach(function(side){for(var wi=0;wi<3;wi++){ctx.beginPath();
+     ctx.moveTo(cx+d.x*hr*0.55+px*side*hr*0.28,cy+d.y*hr*0.55+py*side*hr*0.28);
+     ctx.lineTo(cx+d.x*hr*(0.72+wi*0.10)+px*side*hr*1.05,cy+d.y*hr*(0.72+wi*0.10)+py*side*hr*1.05);ctx.stroke()}});
+    ctx.fillStyle='#ff2d96';ctx.beginPath();ctx.arc(cx+d.x*hr*0.66,cy+d.y*hr*0.66,hr*0.11,0,7);ctx.fill()}
+   /* tongue flicks out the front, forked (not for robot) */
+   if(headStyle!=='robot'&&(Date.now()%1600)<520){var tx=cx+d.x*hr*1.25,ty=cy+d.y*hr*1.25;
+    ctx.strokeStyle='#ff2d55';ctx.lineWidth=3;ctx.lineCap='round';
+    ctx.beginPath();ctx.moveTo(cx+d.x*hr*0.75,cy+d.y*hr*0.75);ctx.lineTo(tx,ty);
+    ctx.moveTo(tx,ty);ctx.lineTo(tx+d.x*7+px*5,ty+d.y*7+py*5);
+    ctx.moveTo(tx,ty);ctx.lineTo(tx+d.x*7-px*5,ty+d.y*7-py*5);ctx.stroke()}
+   /* cheeks */
+   if(headStyle!=='robot'){ctx.fillStyle='rgba(255,105,150,.55)';
+    [-1,1].forEach(function(side){ctx.beginPath();
+     ctx.arc(cx+px*side*hr*0.58-d.x*hr*0.05,cy+py*side*hr*0.58-d.y*hr*0.05,hr*0.20,0,7);ctx.fill()})}
+   /* eyes (pirate gets an eye patch on one side) */
+   [-1,1].forEach(function(side){
+    var ex=cx+px*side*hr*0.38+d.x*hr*0.22,ey=cy+py*side*hr*0.38+d.y*hr*0.22;
+    if(headStyle==='pirate'&&side===1){
+     ctx.strokeStyle='#231400';ctx.lineWidth=3;ctx.beginPath();
+     ctx.moveTo(cx-px*hr*0.85-d.x*hr*0.55,cy-py*hr*0.85-d.y*hr*0.55);
+     ctx.lineTo(cx+px*hr*0.85+d.x*hr*0.55,cy+py*hr*0.85+d.y*hr*0.55);ctx.stroke();
+     ctx.fillStyle='#231400';ctx.beginPath();ctx.arc(ex,ey,hr*0.34,0,7);ctx.fill();return}
+    var eyeR=hr*(headStyle==='alien'?0.40:0.30);
+    ctx.fillStyle=headStyle==='robot'?'#0d1238':'#ffffff';ctx.beginPath();ctx.arc(ex,ey,eyeR,0,7);ctx.fill();
+    ctx.strokeStyle='rgba(0,0,0,.3)';ctx.lineWidth=1.2;ctx.stroke();
+    if(blink&&headStyle!=='robot'){ctx.strokeStyle='#231400';ctx.lineWidth=2.5;ctx.lineCap='round';
+     ctx.beginPath();ctx.moveTo(ex-eyeR*0.55,ey);ctx.lineTo(ex+eyeR*0.55,ey);ctx.stroke()}
+    else{ctx.fillStyle=headStyle==='robot'?'#3dff8e':headStyle==='alien'?'#123d12':'#231400';ctx.beginPath();
+     ctx.arc(ex+d.x*hr*0.10,ey+d.y*hr*0.10,eyeR*0.52,0,7);ctx.fill();
+     ctx.fillStyle='#ffffff';ctx.beginPath();
+     ctx.arc(ex+d.x*hr*0.10-hr*0.05,ey+d.y*hr*0.10-hr*0.05,hr*0.055,0,7);ctx.fill()}});
+   /* mouth */
+   if(headStyle==='robot'){ctx.strokeStyle='#42566e';ctx.lineWidth=2.4;ctx.lineCap='round';
+    for(var mi=-1;mi<=1;mi++){ctx.beginPath();
+     ctx.moveTo(cx+d.x*hr*0.58+px*mi*hr*0.18,cy+d.y*hr*0.58+py*mi*hr*0.18);
+     ctx.lineTo(cx+d.x*hr*0.78+px*mi*hr*0.18,cy+d.y*hr*0.78+py*mi*hr*0.18);ctx.stroke()}}
+   else{ctx.strokeStyle='#7a4a00';ctx.lineWidth=2.2;ctx.lineCap='round';
+    ctx.beginPath();ctx.arc(cx+d.x*hr*0.42,cy+d.y*hr*0.42,hr*0.30,
+     Math.atan2(d.y,d.x)-1.05,Math.atan2(d.y,d.x)+1.05);ctx.stroke()}
+   /* classic popcorn tuft (only when no crown covers it) */
+   if(headStyle==='classic'&&prefs.crown==='none'){
+    ctx.fillStyle='#fff7dd';[[-0.30,-0.52],[0.02,-0.66],[0.32,-0.50]].forEach(function(o){
+     ctx.beginPath();ctx.arc(cx+o[0]*CELL,cy+o[1]*CELL,CELL*0.20,0,7);ctx.fill()})}
+   drawCrown(cx,cy,hr,prefs.crown)}
+
+}
+function startAnimator(){if(animId||REDUCED_MOTION)return;
+ var lastDraw=0;
+ var frame=function(ts){animId=null;
+  if($('game').classList.contains('hidden'))return;
+  if(!ts||ts-lastDraw>=33){lastDraw=ts||0;draw()} /* ~30fps: half the canvas work, pulses stay smooth */
+  animId=requestAnimationFrame(frame)};
+ animId=requestAnimationFrame(frame)}
+function stopAnimator(){if(animId){cancelAnimationFrame(animId);animId=null}}
+function heartsText(){var max=G.maxHearts||DIFFS[G.difficulty].hearts,cur=Math.max(0,G.hearts),t='';
+ for(var i=0;i<max;i++)t+=i<cur?'❤️':'🖤';return t}
+function hud(){$('scorePill').textContent='⭐ '+G.score;
+ $('heartsPill').textContent=heartsText();
+ $('heartsPill').setAttribute('aria-label','Hearts '+Math.max(0,G.hearts)+' of '+(G.maxHearts||G.hearts));
+ $('lenPill').textContent='🐍 '+G.snake.length+'/'+winLength(G);
+ $('lenPill').setAttribute('aria-label',G.snake.length+' of '+winLength(G)+' to win by eating enough popcorn');
+ $('bestPill').textContent='🏅 Best '+Math.max(best,G.score);
+ var inv=$('invPill');if(isInvincible(G)){inv.classList.remove('hidden');
+  inv.textContent='🍿✨ '+Math.ceil(G.invincibleMs/1000)+'s';
+  inv.setAttribute('aria-label','Unbreakable, '+Math.ceil(G.invincibleMs/1000)+' seconds left')}
+ else inv.classList.add('hidden')}
+function status(t){$('status').textContent=t}
+function hurtFx(){var w=$('boardWrap'),f=$('hurtFlash'),hp=$('heartsPill');
+ [w,f,hp].forEach(function(el){el.classList.remove('shake','on','pop');void el.offsetWidth});
+ w.classList.add('shake');f.classList.add('on');hp.classList.add('pop');
+ setTimeout(function(){w.classList.remove('shake');f.classList.remove('on');hp.classList.remove('pop')},600)}
+function saveRun(){try{
+ if(G&&G.alive&&started)localStorage.setItem('popmash_snake_run',JSON.stringify(G));
+ else localStorage.removeItem('popmash_snake_run')}catch(e){}}
+function loadRun(){try{var s=JSON.parse(localStorage.getItem('popmash_snake_run')||'null');
+ if(s&&s.alive&&Array.isArray(s.snake)&&s.snake.length>=3&&s.food)return normalizeState(s)}catch(e){}
+ return null}
+function stopTimer(){if(timer){clearTimeout(timer);timer=null}}
+function loop(){stopTimer();if(!G||!G.alive||paused||phase!=='playing')return;
+ timer=setTimeout(function(){
+  var prevHazards=G.hazards?G.hazards.length:0,hadBonus=!!G.bonus,hadBag=!!G.bag,wasInvincible=isInvincible(G);
+  var ev=step(G);
+  var notes='';
+  if(!hadBonus&&G.bonus&&G.bonusExtra)notes+=' 🌟 A +2 star appeared — grab it for 2 extra popped kernals!';
+  else if(!hadBonus&&G.bonus)notes+=' 🌟 Golden star appeared!';
+  if(!hadBag&&G.bag)notes+=' 🍿 Popcorn bag appeared — eat it to power up, then unbreakable for 10s!';
+  if(wasInvincible&&!isInvincible(G)&&ev!=='bag')notes+=' ✨ Unbreakable ended.';
+  if(G.hazards&&G.hazards.length>prevHazards)notes+=' 🌽 New raw corn popped up ('+G.hazards.length+'/'+((DIFFS[G.difficulty]||{}).hazardMax||7)+')!';
+  if(ev===''&&notes)status(notes.trim());
+  else if(ev==='eat'){sfx('eat');status('+1 — length '+G.snake.length+'!'+notes)}
+  else if(ev==='eat-extra'){sfx('eat');status('Extra popped kernal +1 — length '+G.snake.length+'!'+notes)}
+  else if(ev==='bonus'){sfx('bonus');burst('🌟 +2 points');status('🌟 Golden star +2 points!'+notes)}
+  else if(ev==='bonus-extra'){sfx('bonus');burst('🌟 +2');status('🌟 +2 star! Golden star +2 points — 2 extra popped kernals spawned!'+notes)}
+  else if(ev==='bag'){sfx('power');burst('🍿✨ 10s');status('🍿 Powered up! You are unbreakable for 10s — eat raw corn for 0 points and remove it!'+notes)}
+  else if(ev==='corn-clear'){sfx('clear');burst('🌽 0');status('🌽 Raw corn removed — 0 points! Unbreakable '+Math.ceil(G.invincibleMs/1000)+'s left.'+notes)}
+  else if(ev==='hurt'){sfx('hurt');burst('🌽 −1');hurtFx();status('🌽 Raw corn! -1 point, -1 heart — '+heartsText()+' left')}
+  else if(ev==='win'){draw();hud();gameOver();return}
+  else if(ev==='die'){if(G.cause==='kernel'){sfx('hurt');burst('💔');hurtFx()}draw();hud();gameOver();return}
+  draw();hud();loop();
+ },tickMs(G))}
+function showOverlay(title,text,mainLabel){$('ovTitle').textContent=title;
+ $('ovText').textContent=text;$('ovMain').textContent=mainLabel;
+ $('overlay').classList.remove('hidden')}
+function hideOverlay(){$('overlay').classList.add('hidden')}
+function clearCountdown(){if(countTimer){clearInterval(countTimer);countTimer=null}}
+function showReady(text){phase='ready';paused=true;clearCountdown();stopTimer();setScreenLock(false); /* screen can move until you tap Start */
+ $('countNum').textContent='🐍';$('countNum').classList.remove('pop');
+ $('startText').textContent=text||'Get your hands on the controls!';
+ $('startBtn').classList.remove('hidden');
+ $('startOverlay').classList.remove('hidden');
+ status('▶ Tap Start — 3… 2… 1… then go!')}
+function beginCountdown(){if(!G||!G.alive||phase!=='ready')return;
+ phase='counting';paused=true;setScreenLock(true); /* ready to play: lock the screen */
+ $('startBtn').classList.add('hidden');
+ $('startText').textContent='Get ready… hands on the controls!';
+ var n=3;
+ function showCount(){var el=$('countNum');el.textContent=n;
+  el.classList.remove('pop');void el.offsetWidth;el.classList.add('pop');
+  status('⏳ Starting in '+n+'…');sfx('count')}
+ showCount();
+ clearCountdown();
+ countTimer=setInterval(function(){n--;
+  if(n>0){showCount();return}
+  clearCountdown();
+  if(!G||!G.alive||phase!=='counting')return;
+  phase='playing';paused=false;
+  $('startOverlay').classList.add('hidden');
+  status('🐍 GO! Eat enough popcorn to win — 🏆 '+winLength(G)+'! Avoid 🌽 — '+heartsText());
+  sfx('start');loop()},1000)}
+function pauseGame(){if(!G||!G.alive||phase!=='playing')return;phase='paused';paused=true;stopTimer();saveRun();setScreenLock(false);
+ showOverlay('⏸️ Paused','Score '+G.score+' · length '+G.snake.length+' · '+heartsText(),'▶ Keep going')}
+function resumeGame(){if(!G||!G.alive||phase!=='paused')return;phase='playing';paused=false;hideOverlay();setScreenLock(true);loop()}
+function syncLegends(){
+ var homeExtreme=prefs.difficulty==='extreme',gameExtreme=G&&G.difficulty==='extreme';
+ [['homeLegend',homeExtreme],['gameLegend',gameExtreme]].forEach(function(pair){
+  var el=$(pair[0]);if(!el)return;
+  el.querySelectorAll('.power,.pu-label').forEach(function(n){n.classList.toggle('hidden',!!pair[1])})})}
+function gameOver(){stopTimer();clearCountdown();phase='over';paused=false;setScreenLock(false);$('startOverlay').classList.add('hidden');
+ var isBest=G.score>best;
+ if(isBest){best=G.score;try{localStorage.setItem('popmash_snake_best',String(best))}catch(e){}}
+ saveRun(); /* clears saved run (not alive) */
+ var won=!!G.won||G.cause==='win';
+ var justUnlocked=won?recordLevelWin(G.difficulty):false;
+ if(won){sfx('bonus');burst('🏆🐍🎉')}else{sfx('die');burst(isBest&&G.score>0?'🏆':'💀')}
+ if(!G.lbRecorded){G.lbRecorded=true;
+  window.PopMashLeaderboard&&PopMashLeaderboard.record(won||G.score>=10,Math.max(1,G.score),G.id)}
+ var diffLabel=DIFFS[G.difficulty]?DIFFS[G.difficulty].label:'';
+ var cause=won?'🏆 You win! You ate enough popcorn on '+diffLabel+'!':
+  G.cause==='wall'?'🧱 You hit the wall!':G.cause==='kernel'?'🌽 Raw corn! -1 point and took your last heart!':'🌀 You bit yourself!';
+ status(cause+' Final score '+G.score+'.');
+ showOverlay(won?'🏆 You win!':isBest&&G.score>0?'🏆 New best!':'💀 Game over',
+  cause+' Score '+G.score+' · length '+G.snake.length+'/'+winLength(G)+' · '+heartsText()+' · '+diffLabel+' · best '+best+
+  (won?' · 🏆 leaderboard win!':G.score>=10?' · 🏆 10+ — leaderboard win!':'')+
+  (justUnlocked?' 🔥 EXTREME UNLOCKED! Beat Easy + Medium + Hard — Extreme is now open!':
+   won&&G.difficulty!=='extreme'&&!extremeUnlocked()?' 🔒 Extreme progress: Easy '+(levelWins.easy?'✅':'⬜')+' Medium '+(levelWins.medium?'✅':'⬜')+' Hard '+(levelWins.hard?'✅':'⬜'):''),
+  '🔁 Play again');
+ syncHome()}
+function startRun(state){
+ clearCountdown();stopTimer();
+ if(state&&state.difficulty==='extreme'&&!extremeUnlocked())state=null; /* locked Extreme can't be resumed */
+ if(!state&&prefs.difficulty==='extreme'&&!extremeUnlocked())prefs.difficulty='medium';
+ G=state?normalizeState(state):newState(prefs.difficulty,prefs.walls);
+ started=true;
+ $('home').classList.add('hidden');$('game').classList.remove('hidden');
+ hideOverlay();syncLegends();draw();hud();startAnimator();setScreenLock(false); /* resuming back: screen can move by default */
+ showReady(state?'▶ Resumed run — score '+G.score+' · length '+G.snake.length+'/'+winLength(G)+' · '+heartsText()+'. Get your hands on the controls!':
+  '🏆 Eat enough popcorn to win — 🏆 '+winLength(G)+'! Avoid 🌽 — '+heartsText()+'. Get your hands on the controls!')}
+function exitToMain(){clearCountdown();stopAnimator();if(G&&G.alive&&started){paused=true;stopTimer();saveRun()}
+ phase='idle';setScreenLock(false);$('startOverlay').classList.add('hidden');
+ $('game').classList.add('hidden');$('home').classList.remove('hidden');
+ hideOverlay();showHomeTab('play');syncHome();window.scrollTo(0,0)}
+function syncHome(){
+ if(prefs.difficulty==='extreme'&&!extremeUnlocked())prefs.difficulty='medium';
+ document.querySelectorAll('[data-difficulty]').forEach(function(b){
+  b.classList.toggle('sel',b.getAttribute('data-difficulty')===prefs.difficulty)});
+ var eb=$('extremeBtn'),unlocked=extremeUnlocked();
+ if(eb){eb.classList.toggle('locked',!unlocked);eb.setAttribute('aria-disabled',unlocked?'false':'true');
+  eb.setAttribute('aria-label',unlocked?'Extreme, unlocked, 1 heart, faster, no power-ups, raw corn 5 to 14, win goal 150':'Extreme, locked. Beat Easy, Medium and Hard to unlock. 1 heart, faster, no power-ups, raw corn 5 to 14, win goal 150');
+  var el=$('extremeLock');if(el)el.textContent=unlocked?'🔓 Unlocked!':'🔒 Beat E+M+H'}
+ var ul=$('unlockLine');
+ if(ul)ul.textContent=unlocked?'🔥 Extreme unlocked — faster, 1 heart, no power-ups, raw corn 5→14. Good luck!':
+  '🔒 Beat Easy '+(levelWins.easy?'✅':'⬜')+' · Medium '+(levelWins.medium?'✅':'⬜')+' · Hard '+(levelWins.hard?'✅':'⬜')+' to unlock 🔥 Extreme';
+ syncLegends();
+ document.querySelectorAll('[data-walls]').forEach(function(b){
+  b.classList.toggle('sel',b.getAttribute('data-walls')===prefs.walls)});
+ $('bestLine').textContent=best>0?'🏅 Your best: '+best+' points':'';
+ $('btnResume').classList.toggle('hidden',!loadRun())}
+document.querySelectorAll('[data-difficulty]').forEach(function(b){b.onclick=function(){
+ var d=b.getAttribute('data-difficulty');
+ if(d==='extreme'&&!extremeUnlocked()){
+  syncHome();
+  var ul=$('unlockLine');if(ul)ul.textContent='🔒 Extreme is locked — beat Easy '+(levelWins.easy?'✅':'⬜')+' · Medium '+(levelWins.medium?'✅':'⬜')+' · Hard '+(levelWins.hard?'✅':'⬜')+' first!';
+  sfx('hurt');return}
+ prefs.difficulty=d;savePrefs();syncHome();draw();sfx('tap')}});
+document.querySelectorAll('[data-walls]').forEach(function(b){b.onclick=function(){
+ prefs.walls=b.getAttribute('data-walls');savePrefs();syncHome();sfx('tap')}});
+/* --- Snake body picker: styles + colour swatches + patterns + live preview --- */
+function syncBodyPicker(){
+ var wrap=$('colorSwatches');wrap.innerHTML='';
+ Object.keys(SNAKE_COLORS).forEach(function(key){var c=SNAKE_COLORS[key];
+  var b=document.createElement('button');b.type='button';b.className='swatch'+(prefs.bodyColor===key?' sel':'');
+  b.style.background='radial-gradient(circle at 35% 30%,'+c.light+','+c.main+' 60%,'+c.dark+')';
+  b.setAttribute('aria-label','Body colour '+c.label);b.title=c.label;
+  b.setAttribute('aria-pressed',prefs.bodyColor===key?'true':'false');
+  b.onclick=function(){prefs.bodyColor=key;savePrefs();syncBodyPicker();draw();sfx('tap')};
+  wrap.appendChild(b)});
+ document.querySelectorAll('[data-pattern]').forEach(function(b){
+  var on=b.getAttribute('data-pattern')===prefs.bodyPattern;
+  b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on?'true':'false')});
+ document.querySelectorAll('[data-style]').forEach(function(b){
+  var on=b.getAttribute('data-style')===prefs.bodyStyle;
+  b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on?'true':'false')});
+ document.querySelectorAll('[data-head]').forEach(function(b){
+  var on=b.getAttribute('data-head')===prefs.head;
+  b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on?'true':'false')});
+ document.querySelectorAll('[data-crown]').forEach(function(b){
+  var on=b.getAttribute('data-crown')===prefs.crown;
+  b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on?'true':'false')});
+ var pv=$('bodyPreview');pv.className='style-'+prefs.bodyStyle;
+ pv.innerHTML='<span class="seg head" aria-hidden="true">'+(prefs.crown!=='none'?'<span class="crown'+(prefs.crown==='silver'?' silver':'')+'">'+SNAKE_CROWN_EMOJI[prefs.crown]+'</span>':'')+SNAKE_HEAD_EMOJI[prefs.head]+'</span>';
+ for(var i=1;i<=7;i++){var sc=segColors(i,i/7),seg=document.createElement('span');
+  seg.className='seg';
+  seg.style.background=prefs.bodyPattern==='spots'
+   ?'radial-gradient(circle at 35% 35%,'+sc[2]+' 0 18%,transparent 19%),radial-gradient(circle at 68% 62%,'+sc[2]+' 0 14%,transparent 15%),radial-gradient(circle at 35% 30%,'+sc[0]+','+sc[1]+')'
+   :'radial-gradient(circle at 35% 30%,'+sc[0]+','+sc[1]+')';
+  pv.appendChild(seg)}
+ pv.setAttribute('aria-label','Snake preview: '+SNAKE_HEAD_LABELS[prefs.head]+' head, '+SNAKE_CROWN_LABELS[prefs.crown]+', '+SNAKE_STYLE_LABELS[prefs.bodyStyle]+' '+(SNAKE_COLORS[prefs.bodyColor]||{}).label+' '+prefs.bodyPattern)}
+document.querySelectorAll('[data-pattern]').forEach(function(b){b.onclick=function(){
+ prefs.bodyPattern=b.getAttribute('data-pattern');savePrefs();syncBodyPicker();draw();sfx('tap')}});
+document.querySelectorAll('[data-style]').forEach(function(b){b.onclick=function(){
+ prefs.bodyStyle=b.getAttribute('data-style');savePrefs();syncBodyPicker();draw();sfx('tap')}});
+document.querySelectorAll('[data-head]').forEach(function(b){b.onclick=function(){
+ prefs.head=b.getAttribute('data-head');savePrefs();syncBodyPicker();draw();sfx('tap')}});
+document.querySelectorAll('[data-crown]').forEach(function(b){b.onclick=function(){
+ prefs.crown=b.getAttribute('data-crown');savePrefs();syncBodyPicker();draw();sfx('tap')}});
+syncBodyPicker();
+/* --- Home tabs: Play / Customize Snake --- */
+function showHomeTab(name){var custom=name==='customize';
+ $('panelPlay').classList.toggle('hidden',custom);
+ $('panelCustomize').classList.toggle('hidden',!custom);
+ document.querySelectorAll('[data-home-tab]').forEach(function(b){
+  var on=b.getAttribute('data-home-tab')===name;
+  b.classList.toggle('sel',on);b.setAttribute('aria-selected',on?'true':'false')});
+ if(custom)syncBodyPicker()}
+document.querySelectorAll('[data-home-tab]').forEach(function(b){b.onclick=function(){
+ showHomeTab(b.getAttribute('data-home-tab'));sfx('tap')}});
+$('btnPlayCustom').onclick=function(){startRun(null)};
+$('btnPlay').onclick=function(){startRun(null)};
+$('btnResume').onclick=function(){var s=loadRun();if(s)startRun(s);else syncHome()};
+$('newBtn').onclick=function(){startRun(null)};
+$('exitMainBtn').onclick=exitToMain;
+$('homeBtn').onclick=exitToMain;
+$('ovExit').onclick=exitToMain;
+$('ovMain').onclick=function(){if(G&&G.alive)resumeGame();else startRun(null)};
+$('startBtn').onclick=beginCountdown;
+function togglePause(){
+ if(phase==='ready'){beginCountdown();return}
+ if(phase==='counting'){showReady('⏸️ Countdown paused — tap Start when you are ready!');saveRun();return}
+ phase==='paused'?resumeGame():pauseGame()}
+$('dPause').onclick=togglePause;
+$('ctlPause').onclick=togglePause;
+function steer(x,y){if(!G||!G.alive)return;
+ if(phase==='paused')resumeGame();
+ if(phase==='ready'||phase==='counting'||phase==='playing')queueDir(G,{x:x,y:y})}
+/* --- Touch control choice: joystick or arrow pad (saved). Swipe + keyboard always on. --- */
+var wakeLockSentinel=null;
+function requestWakeLock(){ /* keep the screen awake while locked (where the browser allows it) */
+ if(!prefs.screenLock||wakeLockSentinel||!('wakeLock' in navigator)||document.hidden)return;
+ try{navigator.wakeLock.request('screen').then(function(wl){wakeLockSentinel=wl;
+   wl.addEventListener('release',function(){if(wakeLockSentinel===wl)wakeLockSentinel=null});
+   if(!prefs.screenLock)releaseWakeLock()}).catch(function(){})}catch(e){}}
+function releaseWakeLock(){if(wakeLockSentinel){try{wakeLockSentinel.release()}catch(e){}wakeLockSentinel=null}}
+function syncScreenLock(){var on=!!prefs.screenLock;
+ document.body.classList.toggle('screen-locked',on);
+ var b=$('ctlLock');b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on?'true':'false');
+ b.textContent=on?'🔒 Screen locked':'🔓 Screen lock';
+ b.setAttribute('aria-label',on?'Screen locked — double-tap to unlock':'Screen lock — stop the page moving while you swipe, and keep the screen awake');
+ if(on&&!$('game').classList.contains('hidden'))requestWakeLock();else releaseWakeLock()}
+var lockTapAt=0; /* first tap while locked: unlock needs a double-tap so it isn't hit by accident */
+function setScreenLock(on){lockTapAt=0;prefs.screenLock=!!on;syncControls()}
+function syncControls(){var joy=prefs.controls!=='arrows';
+ $('joystick').classList.toggle('hidden',!joy);
+ $('dpad').classList.toggle('hidden',joy);
+ $('ctlJoy').classList.toggle('sel',joy);$('ctlArrows').classList.toggle('sel',!joy);
+ $('ctlJoy').setAttribute('aria-pressed',joy?'true':'false');
+ $('ctlArrows').setAttribute('aria-pressed',joy?'false':'true');
+ $('ctlHint').textContent=(joy?'🕹️ Drag to steer':'✚ Tap arrows to steer')+
+  (prefs.screenLock?' · 🔒 swipe anywhere on the game screen':' · 👆 swipe the board')+' · ⌨️ WASD / arrows';
+ syncScreenLock()}
+$('ctlJoy').onclick=function(){prefs.controls='joystick';savePrefs();syncControls();sfx('tap')};
+$('ctlArrows').onclick=function(){prefs.controls='arrows';savePrefs();syncControls();sfx('tap')};
+$('ctlLock').onclick=function(){
+ if(prefs.screenLock){ /* double-tap to unlock, so a stray tap mid-game can't unlock it */
+  var now=Date.now();
+  if(now-lockTapAt>500){lockTapAt=now;sfx('tap');
+   $('ctlLock').textContent='🔒 Tap again to unlock';
+   status('🔒 Double-tap to unlock — so you don\'t hit it by accident.');
+   setTimeout(function(){if(prefs.screenLock&&Date.now()-lockTapAt>=500)syncControls()},540);
+   return}
+  setScreenLock(false);sfx('tap');
+  status('🔓 Screen can move — swipe the board to steer. It locks again when you tap Start / Keep going.');
+  return}
+ setScreenLock(true);sfx('tap');
+ status('🔒 Screen locked — swipe anywhere on the game screen, page stays put, screen stays awake. Double-tap to unlock.')}
+/* --- Screen size slider + lock: 55–150% (CSS caps width at viewport so edges never clip); lock stops accidental changes --- */
+var sizeLockTapAt=0; /* unlocking needs a double-tap, same as screen lock */
+function syncBoardSize(){var pct=Math.max(55,Math.min(150,Math.round(prefs.boardSize)||100));prefs.boardSize=pct;
+ $('boardWrap').style.setProperty('--boardScale',String(pct/100));
+ document.querySelectorAll('.sizeRange').forEach(function(r){r.value=String(pct);r.disabled=!!prefs.boardSizeLocked;r.setAttribute('aria-valuetext',pct+'%')});
+ document.querySelectorAll('.sizeVal').forEach(function(v){v.textContent=pct+'%'});
+ var on=!!prefs.boardSizeLocked;
+ document.querySelectorAll('.sizeLockBtn').forEach(function(b){b.classList.toggle('sel',on);b.setAttribute('aria-pressed',on?'true':'false');
+  b.textContent=on?'🔒 Size locked':'🔓 Lock size';
+  b.setAttribute('aria-label',on?'Screen size locked — double-tap to unlock':'Lock screen size so the slider can\'t move')})}
+document.querySelectorAll('.sizeRange').forEach(function(r){r.addEventListener('input',function(){if(prefs.boardSizeLocked)return;
+ prefs.boardSize=Math.max(55,Math.min(150,Math.round(+this.value)||100));savePrefs();syncBoardSize()})});
+function sizeLockTap(){
+ if(prefs.boardSizeLocked){var now=Date.now();
+  if(now-sizeLockTapAt>500){sizeLockTapAt=now;sfx('tap');
+   document.querySelectorAll('.sizeLockBtn').forEach(function(b){b.textContent='🔒 Tap again to unlock'});
+   status('🔒 Double-tap to unlock the screen size — so you don\'t hit it by accident.');
+   setTimeout(function(){if(prefs.boardSizeLocked&&Date.now()-sizeLockTapAt>=500)syncBoardSize()},540);
+   return}
+  sizeLockTapAt=0;prefs.boardSizeLocked=false;savePrefs();syncBoardSize();sfx('tap');
+  status('🔓 Screen size unlocked — slide to adjust.');return}
+ sizeLockTapAt=0;prefs.boardSizeLocked=true;savePrefs();syncBoardSize();sfx('tap');
+ status('🔒 Screen size locked at '+prefs.boardSize+'%. Double-tap Lock size to unlock.')}
+document.querySelectorAll('.sizeLockBtn').forEach(function(b){b.onclick=sizeLockTap});
+syncBoardSize();
+syncControls();
+/* --- Arrow pad: pointerdown for instant response (click kept for keyboard focus) --- */
+[['dUp',0,-1],['dDown',0,1],['dLeft',-1,0],['dRight',1,0]].forEach(function(c){
+ var b=$(c[0]);
+ b.addEventListener('pointerdown',function(e){e.preventDefault();steer(c[1],c[2])});
+ b.onclick=function(){steer(c[1],c[2])}});
+/* --- Keyboard: WASD + arrow keys (ignored while typing, e.g. leaderboard name) --- */
+document.addEventListener('keydown',function(e){
+ var t=e.target;if(t&&(/^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)||t.isContentEditable))return;
+ var k=e.key.toLowerCase(),map={arrowup:[0,-1],w:[0,-1],arrowdown:[0,1],s:[0,1],
+  arrowleft:[-1,0],a:[-1,0],arrowright:[1,0],d:[1,0]};
+ if(map[k]&&!$('game').classList.contains('hidden')){e.preventDefault();steer(map[k][0],map[k][1])}
+ else if((k===' '||k==='p'||k==='enter')&&G&&G.alive&&!$('game').classList.contains('hidden')){
+  if(k==='enter'&&phase!=='ready')return;
+  e.preventDefault();togglePause()}});
+/* --- Screen swipe: fires mid-swipe, chains without lifting. On the board always;
+   anywhere on the game screen while 🔒 Screen lock is on (buttons still tap normally) --- */
+var swipe0=null;
+function swipeTargetOk(e){if(e.target===cv)return true;
+ if(!prefs.screenLock)return false;
+ return !(e.target.closest&&e.target.closest('button,a,input,select,textarea,label,#joystick,.dpad'))}
+$('game').addEventListener('pointerdown',function(e){
+ if(swipeTargetOk(e))swipe0={x:e.clientX,y:e.clientY,id:e.pointerId}});
+$('game').addEventListener('pointermove',function(e){
+ if(!swipe0||e.pointerId!==swipe0.id)return;
+ var dx=e.clientX-swipe0.x,dy=e.clientY-swipe0.y;
+ if(Math.max(Math.abs(dx),Math.abs(dy))<24)return;
+ if(Math.abs(dx)>Math.abs(dy))steer(dx>0?1:-1,0);else steer(0,dy>0?1:-1);
+ swipe0={x:e.clientX,y:e.clientY,id:e.pointerId}});
+function swipeEnd(e){if(swipe0&&e.pointerId===swipe0.id)swipe0=null}
+$('game').addEventListener('pointerup',swipeEnd);
+$('game').addEventListener('pointercancel',swipeEnd);
+$('game').addEventListener('contextmenu',function(e){if(prefs.screenLock)e.preventDefault()});
+/* --- Virtual joystick: drag the popcorn knob; dominant axis steers --- */
+(function(){var base=$('joystick'),knob=$('joyKnob'),activeId=null,lastDir='';
+ function setKnob(dx,dy){knob.style.transform='translate('+dx+'px,'+dy+'px)'}
+ function release(){activeId=null;lastDir='';base.classList.remove('live');setKnob(0,0)}
+ function handle(e){var r=base.getBoundingClientRect();
+  var dx=e.clientX-(r.left+r.width/2),dy=e.clientY-(r.top+r.height/2);
+  var max=r.width/2-36,dist=Math.sqrt(dx*dx+dy*dy);
+  if(dist>max){dx=dx/dist*max;dy=dy/dist*max}
+  setKnob(dx,dy);
+  if(dist<16){lastDir='';return} /* dead zone */
+  var dir=Math.abs(dx)>Math.abs(dy)?(dx>0?'r':'l'):(dy>0?'d':'u');
+  if(dir===lastDir)return;lastDir=dir;
+  steer(dir==='r'?1:dir==='l'?-1:0,dir==='d'?1:dir==='u'?-1:0);
+  if(navigator.vibrate)try{navigator.vibrate(8)}catch(err){}}
+ base.addEventListener('pointerdown',function(e){e.preventDefault();
+  activeId=e.pointerId;base.classList.add('live');
+  try{base.setPointerCapture(e.pointerId)}catch(err){}
+  handle(e)});
+ base.addEventListener('pointermove',function(e){
+  if(activeId===null||e.pointerId!==activeId)return;e.preventDefault();handle(e)});
+ base.addEventListener('pointerup',function(e){if(e.pointerId===activeId)release()});
+ base.addEventListener('pointercancel',release);
+ base.addEventListener('contextmenu',function(e){e.preventDefault()});
+})();
+document.addEventListener('visibilitychange',function(){
+ if(!document.hidden){if(prefs.screenLock&&!$('game').classList.contains('hidden'))requestWakeLock();return}
+ if(!G||!G.alive)return;
+ if(phase==='counting'){showReady('⏸️ Countdown paused — tap Start when you are ready!');saveRun()}
+ else if(phase==='playing')pauseGame()});
+$('helpBtn').onclick=function(){$('help').classList.toggle('hidden')};
+function syncSound(){$('soundBtn').textContent=soundOn?'🔊 Sound: ON':'🔇 Sound: OFF'}
+$('soundBtn').onclick=function(){soundOn=!soundOn;
+ try{localStorage.setItem('popmash_snake_sound',soundOn?'on':'off')}catch(e){}
+ syncSound();sfx('tap')};
+syncSound();
+$('shareBtn').onclick=function(){var url='https://kernalsnake.pages.dev/?src=share';
+ if(navigator.share)navigator.share({title:'PopMash Kernal Snake',text:'PopMash Kernal Snake — eat the popped kernals! 🐍',url:url}).catch(function(){});
+ else if(navigator.clipboard)navigator.clipboard.writeText(url).then(function(){alert('🔗 Link copied!')})};
+var deferredInstall=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstall=e});
+$('installBtn').onclick=function(){if(deferredInstall){deferredInstall.prompt();deferredInstall=null}
+ else alert(/iphone|ipad/i.test(navigator.userAgent)?'📲 Tap Share ⬆️ then Add to Home Screen':'📲 Use your browser menu → Install app / Add to Home Screen')};
+if('serviceWorker' in navigator&&location.protocol.indexOf('http')===0)
+ navigator.serviceWorker.register('sw.js').catch(function(){});
+(function(){try{var q=new URLSearchParams(location.search);
+ var src=(q.get('src')||'').toLowerCase().replace(/[^a-z0-9_-]/g,'').slice(0,32);
+ if(src){var path='/src/kernalsnake/'+src,tries=0;
+  (function send(){if(window.goatcounter&&window.goatcounter.count){
+    window.goatcounter.count({path:path,title:'Source tag'});return}
+   if(++tries<40)setTimeout(send,250)})()}
+ q.delete('src');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q.toString():'')+location.hash);
+}catch(e){}})();
+syncHome();draw();
+</script>
+<script>window.goatcounter={path:'/kernalsnake/'};</script>
+<script data-goatcounter="https://cribclash.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>
+<!-- PopMash background music: generative WebAudio, no files. 🎵 Music: ON/OFF is the MASTER switch; ⏭️ Switch track cycles tracks only (wraps, never turns music off). Default ON; starts after first user gesture per browser rules. Master on/off and track saved separately; old cycle-to-Off value migrated. -->
+<script>
+(function(){
+'use strict';
+var CFG={"key":"popmashsnake_music_track_v1","defaultIdx":0,"tracks":[{"name":"Popcorn Pop","icon":"🎵","type":"pop","interval":300,"chords":[[261.63,329.63,392.0,523.25],[349.23,440.0,523.25,698.46],[392.0,493.88,587.33,783.99],[440.0,523.25,659.25,880.0]]},{"name":"Arcade Groove","icon":"🕹️","type":"jazz","interval":330,"chords":[[293.66,349.23,440.0,523.25],[196.0,246.94,293.66,349.23],[220.0,261.63,329.63,392.0],[146.83,220.0,293.66,349.23]]},{"name":"Midnight Slither","icon":"🐍","type":"suspense","interval":345,"chords":[[65.41,130.81,155.56,196.0],[51.91,103.83,130.81,155.56],[43.65,87.31,103.83,130.81],[49.0,98.0,123.47,146.83]]}]};
+var tracks=CFG.tracks, key=CFG.key, onKey=key+'_on';
+var idx=CFG.defaultIdx, on=true; /* MASTER switch, separate from track choice; default ON */
+function save(){try{localStorage.setItem(key,tracks[idx].name);localStorage.setItem(onKey,on?'1':'0');}catch(e){}}
+try{var saved=localStorage.getItem(key), savedOn=localStorage.getItem(onKey);
+  if(saved&&saved!=='off'){for(var i=0;i<tracks.length;i++)if(tracks[i].name===saved)idx=i;}
+  if(savedOn==='0'||savedOn==='off'||savedOn==='false')on=false;
+  else if(savedOn==='1'||savedOn==='on'||savedOn==='true')on=true;
+  else if(saved==='off')on=false; /* migrate old cycle-to-Off: master OFF, keep last track (default if old value had erased it) */
+  save(); /* persist migrated master + track separately */
+}catch(e){}
+var ctx=null,master=null,timer=null,step=0,started=false,startedAt=0;
+function label(){return on?'🎵 Music: ON':'🎵 Music: OFF';}
+function trackLabel(){return '⏭️ Switch track: '+tracks[idx].icon+' '+tracks[idx].name;}
+function paint(){
+  document.querySelectorAll('[data-music-btn]').forEach(function(b){
+    var t=label(); if(b.textContent!==t)b.textContent=t;
+    b.setAttribute('aria-pressed',on?'true':'false');
+    b.title='Music master switch: '+(on?'ON':'OFF')+' (track: '+tracks[idx].name+') — tap to turn music '+(on?'off':'on');
+    b.setAttribute('aria-label',b.title);
+    if(!b.dataset.musicBound){b.dataset.musicBound='1';b.addEventListener('click',function(){toggleMaster();});}
+  });
+  document.querySelectorAll('[data-music-track-btn]').forEach(function(b){
+    var t=trackLabel(); if(b.textContent!==t)b.textContent=t;
+    b.title='Switch track (now: '+tracks[idx].name+') — switches tracks only, never turns music off';
+    b.setAttribute('aria-label',b.title);
+    if(!b.dataset.musicTrackBound){b.dataset.musicTrackBound='1';b.addEventListener('click',function(){switchTrack();});}
+  });
+}
+function ensure(){
+  if(ctx)return true;
+  var AC=window.AudioContext||window.webkitAudioContext; if(!AC)return false;
+  try{ctx=new AC();}catch(e){return false;}
+  master=ctx.createGain(); master.gain.value=0.95; master.connect(ctx.destination);
+  return true;
+}
+function note(freq,t,dur,vol,type){
+  if(!ctx||!master)return; vol=Math.min(0.5,vol*2.6);
+  var o=ctx.createOscillator(),o2=ctx.createOscillator(),g=ctx.createGain(),g2=ctx.createGain(),f=ctx.createBiquadFilter();
+  o.type=type||'sine'; o.frequency.value=freq;
+  o2.type='sine'; o2.frequency.value=freq*2; g2.gain.value=0.22;
+  f.type='lowpass'; f.frequency.value=Math.min(3200,freq*6+600);
+  g.gain.setValueAtTime(0.0001,t);
+  g.gain.exponentialRampToValueAtTime(vol,t+0.03);
+  g.gain.exponentialRampToValueAtTime(0.0001,t+dur);
+  o.connect(f); o2.connect(g2); g2.connect(f); f.connect(g); g.connect(master);
+  o.start(t); o2.start(t); o.stop(t+dur+0.05); o2.stop(t+dur+0.05);
+}
+function brush(t,vol){
+  if(!ctx||!ctx.createBuffer)return;
+  var len=Math.floor(ctx.sampleRate*0.16),buf=ctx.createBuffer(1,len,ctx.sampleRate),d=buf.getChannelData(0);
+  for(var i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
+  var src=ctx.createBufferSource(); src.buffer=buf;
+  var f=ctx.createBiquadFilter(); f.type='bandpass'; f.frequency.value=5200; f.Q.value=0.7;
+  var g=ctx.createGain(); g.gain.value=Math.min(0.2,vol*2.6);
+  src.connect(f); f.connect(g); g.connect(master); src.start(t);
+}
+var MEL=[0,-1,2,-1,3,-1,2,1,0,-1,2,-1,1,-1,-1,-1];
+var ARP=[0,1,2,3,2,1,2,3,0,1,2,3,2,3,2,1];
+function tick(){
+  if(!on||!ctx||document.hidden)return;
+  if(ctx.state==='suspended'){if(ctx.resume)ctx.resume();return;}
+  // Duck under any spoken narration so voice stays clear.
+  try{var duck=(window.speechSynthesis&&speechSynthesis.speaking)?0.22:0.95;
+      master.gain.setTargetAtTime(duck,ctx.currentTime,0.25);}catch(e){}
+  var tr=tracks[idx],bar=Math.floor(step/16)%tr.chords.length,pos=step%16;
+  var chord=tr.chords[bar],t=ctx.currentTime+0.05;
+  if(tr.type==='piano'){
+    if(pos===0){note(chord[0]/2,t,3.6,0.15);chord.forEach(function(fr,i){note(fr,t+i*0.04,3.4,0.042);});}
+    var m=MEL[pos]; if(m>=0)note(chord[m]*2,t,1.6,0.065);
+    if(pos===8)note(chord[1],t,2.2,0.045);
+  }else if(tr.type==='pluck'){
+    if(pos===0||pos===8)note(chord[0]/2,t,2.4,0.14,'triangle');
+    if(pos===4||pos===12)note(chord[2]/2,t,1.8,0.075,'triangle');
+    note(chord[ARP[pos]],t,1.1,0.06,'triangle');
+    if(pos===14)note(chord[3]*2,t,1.4,0.032,'triangle');
+  }else if(tr.type==='jazz'){
+    if(pos%4===0)note(chord[[0,2,1,3][pos/4]]/2,t,1.5,0.13);
+    if(pos===0||pos===10)chord.slice(1).forEach(function(fr,i){note(fr,t+i*0.03,2.0,0.038);});
+    if(pos===0)note(chord[3]*2,t,2.4,0.032);
+    if(pos%4===2)brush(t,0.016);
+  }else if(tr.type==='ambient'){
+    if(pos===0)chord.forEach(function(fr,i){note(fr,t+i*0.12,7.5,0.045);});
+    if(pos===8)note(chord[0]/2,t,4.5,0.09);
+    if(pos===12)note(chord[3]*2,t,3.0,0.026);
+  }else if(tr.type==='suspense'){
+    // Edgy naval tension: low pulsing bass, minor/diminished stabs, sonar ping, noise ticks.
+    if(pos%2===0)note(chord[0],t,0.42,0.17,'sawtooth');
+    if(pos%4===2)note(chord[0]*1.5,t,0.3,0.07,'square');
+    if(pos===0||pos===10)chord.slice(1).forEach(function(fr,i){note(fr,t+i*0.025,1.7,0.045,'triangle');});
+    if(pos===6||pos===14)note(chord[3]*4,t,0.9,0.028); /* sonar ping */
+    if(pos===12)note(chord[2]*2,t,1.2,0.04,'triangle');
+    if(pos%4===3)brush(t,0.012);
+  }else{ /* pop */
+    if(pos%4===0)note(chord[0]/2*(pos===8?2:1),t,0.9,0.13,'triangle');
+    if(pos===4||pos===12)chord.forEach(function(fr){note(fr,t,0.7,0.035,'triangle');});
+    if(pos%2===0)note(chord[ARP[pos]]*2,t,0.55,0.038,'triangle');
+  }
+  step++;
+}
+function start(){
+  if(!on||started)return;
+  if(!ensure())return;
+  started=true; startedAt=Date.now();
+  var go=function(){if(!on||!started)return; tick();
+    clearInterval(timer); timer=setInterval(tick,tracks[idx].interval);};
+  if(ctx.state==='suspended'&&ctx.resume){ctx.resume().then(go).catch(go);}else go();
+}
+function stop(){started=false;clearInterval(timer);timer=null;}
+function toggleMaster(){ /* MASTER on/off — never changes the track */
+  on=!on; save(); paint();
+  if(on)start(); else stop();
+}
+function switchTrack(){ /* cycles tracks only (wraps) — never turns music off; stays silent while master is OFF */
+  idx=(idx+1)%tracks.length; save(); step=0; paint();
+  if(on){stop();start();}
+}
+function cycle(){switchTrack();} /* back-compat alias: track-only now, no Off state */
+function unlock(){if(!on)return;
+  if(started&&ctx&&ctx.state==='suspended'&&ctx.resume)ctx.resume(); else start();}
+document.addEventListener('pointerdown',unlock);
+document.addEventListener('touchend',unlock);
+document.addEventListener('visibilitychange',function(){
+  if(document.hidden){clearInterval(timer);timer=null;}
+  else if(on&&started&&!timer){tick();timer=setInterval(tick,tracks[idx].interval);}
+});
+if(window.MutationObserver){
+  new MutationObserver(function(){paint();}).observe(document.documentElement,{childList:true,subtree:true});
+}
+window.PopMashMusic={cycle:cycle,switchTrack:switchTrack,toggle:toggleMaster,toggleMaster:toggleMaster,label:label,trackLabel:trackLabel,isOn:function(){return on;},track:function(){return tracks[idx].name;}};
+paint();
+})();
+</script>
+<nav style="text-align:center;padding:0 14px 24px"><a id="popmash-home-bottom" href="https://popmash.pages.dev/?src=kernalsnake-home" aria-label="Go to PopMash home screen" title="PopMash home" style="display:inline-flex;align-items:center;gap:6px;padding:10px 14px;border-radius:999px;background:linear-gradient(180deg,#ffd95e,#ffb703);color:#231400;font:800 15px/1 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;text-decoration:none;box-shadow:0 4px 16px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.7);border:2px solid rgba(255,255,255,.85)">🏠 PopMash Home</a></nav>
+<script>
+/* PopMash Community Leaderboard v1 — opt-in, no account.
+   Backend: per-player retained MQTT entries (each device owns one topic),
+   aggregated on read. Swap publish/read for a Cloudflare Worker later
+   without changing record()/panel. Scores are player-reported (fun board). */
+(function(){
+"use strict";
+var GAME="snake", TITLE="PopMash Kernal Snake";
+var BROKERS=["wss://broker.emqx.io:8084/mqtt","wss://test.mosquitto.org:8081/mqtt"];
+var TOPIC="popmash/lb/v1/"+GAME+"/";
+var KEY="popmash_lb_"+GAME, NAMEKEY="popmash_lb_name";
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||{}}catch(e){return{}}}
+function save(s){try{localStorage.setItem(KEY,JSON.stringify(s))}catch(e){}}
+var S=load();
+if(!S.deviceId){S.deviceId="d"+Math.random().toString(16).slice(2,14);S.wins=0;S.points=0;S.games=0;S.optIn=false;save(S)}
+if(!S.name){try{S.name=localStorage.getItem(NAMEKEY)||""}catch(e){}}
+var BAD=["fuck","shit","bitch","nigger","faggot","cunt","admin","popmash"];
+function cleanName(n){n=String(n||"").replace(/[<>&"']/g,"").replace(/\s+/g," ").trim().slice(0,16);
+ var low=n.toLowerCase();for(var i=0;i<BAD.length;i++)if(low.indexOf(BAD[i])>=0)return"";return n}
+function validEntry(e){return e&&typeof e==="object"&&cleanName(e.name).length>=2&&
+ isFinite(e.wins)&&e.wins>=0&&e.wins<=100000&&isFinite(e.points)&&e.points>=0&&e.points<=1000000&&
+ e.points<=e.wins*1000+10000&&isFinite(e.updated)&&e.updated<Date.now()+864e5&&e.updated>Date.now()-180*864e5}
+function mqttLib(cb){if(window.mqtt)return cb();
+ var s=document.createElement("script");s.src="https://cdn.jsdelivr.net/npm/mqtt@5.10.1/dist/mqtt.min.js";
+ s.onload=cb;s.onerror=function(){cb(new Error("load"))};document.head.appendChild(s)}
+function publish(clear){if(!S.optIn&&!clear)return;var name=cleanName(S.name);if(!clear&&name.length<2)return;
+ mqttLib(function(err){if(err)return;BROKERS.forEach(function(url){
+  try{var c=mqtt.connect(url,{connectTimeout:6000,reconnectPeriod:0});
+   c.on("connect",function(){c.publish(TOPIC+S.deviceId,clear?"":JSON.stringify(
+    {name:name,wins:S.wins|0,points:S.points|0,games:S.games|0,updated:Date.now()}),
+    {retain:true,qos:1},function(){c.end(true)})});
+   c.on("error",function(){try{c.end(true)}catch(e){}})}catch(e){}})})}
+var lastEvent="",lastAt=0;
+function record(win,points,eventId){var now=Date.now();
+ var id=eventId||(GAME+":"+(win?"w":"l")+":"+Math.floor(now/10000));
+ if(id===lastEvent||id===S.lastEvent)return; if(!eventId&&now-lastAt<8000)return;
+ lastEvent=id;lastAt=now;S.lastEvent=id;S.games=(S.games|0)+1;
+ if(win){S.wins=(S.wins|0)+1;S.points=(S.points|0)+Math.max(1,Math.min(1000,points|0||100))}
+ save(S);publish(false);renderMine()}
+function readBoard(cb){var found={},done=0;
+ mqttLib(function(err){if(err)return cb([]);
+  BROKERS.forEach(function(url){var finished=false;
+   function fin(){if(finished)return;finished=true;if(++done===BROKERS.length){
+     var arr=Object.keys(found).map(function(k){return found[k]});
+     arr.sort(function(a,b){return b.wins-a.wins||b.points-a.points});cb(arr.slice(0,20))}}
+   try{var c=mqtt.connect(url,{connectTimeout:6000,reconnectPeriod:0});
+    c.on("connect",function(){c.subscribe(TOPIC+"+",function(){setTimeout(function(){try{c.end(true)}catch(e){}fin()},2600)})});
+    c.on("message",function(t,p){try{var e=JSON.parse(p.toString());var id=t.slice(TOPIC.length);
+      if(validEntry(e)&&(!found[id]||e.updated>found[id].updated)){e.deviceId=id;e.name=cleanName(e.name);found[id]=e}}catch(x){}});
+    c.on("error",fin);setTimeout(fin,7000)}catch(e){fin()}})})}
+/* UI */
+var wrap=document.createElement("div");
+wrap.style.cssText="text-align:center;margin:14px auto;max-width:560px;padding:0 10px;font-family:inherit";
+wrap.innerHTML='<button id="pmlb-open" type="button" style="background:linear-gradient(180deg,#ffd94d,#f5a623);color:#241a00;border:0;border-radius:999px;padding:12px 22px;font-size:17px;font-weight:800;cursor:pointer;box-shadow:0 3px 10px rgba(0,0,0,.35)">🏆 Community Leaderboard</button>'+
+'<div id="pmlb-panel" style="display:none;margin-top:12px;background:#171238;color:#fff;border:2px solid #ffd94d;border-radius:16px;padding:16px;text-align:left">'+
+'<h3 style="margin:0 0 4px">🏆 '+TITLE+' Leaderboard</h3>'+
+'<p style="margin:0 0 10px;opacity:.85;font-size:14px">Fun community board — scores are player-reported, username only, no email or account.</p>'+
+'<div id="pmlb-mine" style="margin-bottom:10px;font-weight:700"></div>'+
+'<label style="display:block;font-size:14px;margin-bottom:6px">Username (only shown if you opt in — no email, no account)<br>'+
+'<input id="pmlb-name" maxlength="16" placeholder="e.g. PopcornPro" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #888;font-size:16px;margin-top:4px"></label>'+
+'<label style="display:flex;gap:8px;align-items:center;font-size:15px;margin:8px 0"><input id="pmlb-opt" type="checkbox" style="width:20px;height:20px"> Show me on the community board</label>'+
+'<div id="pmlb-list" style="margin-top:10px">Tap Refresh to load the board.</div>'+
+'<div style="display:flex;gap:8px;margin-top:12px"><button id="pmlb-refresh" type="button" style="flex:1;padding:11px;border-radius:999px;border:0;font-weight:800;cursor:pointer">↻ Refresh board</button>'+
+'<button id="pmlb-close" type="button" style="flex:1;padding:11px;border-radius:999px;border:0;font-weight:800;cursor:pointer">Close</button></div></div>';
+function mount(){document.body.appendChild(wrap);
+ var panel=wrap.querySelector("#pmlb-panel"),nameIn=wrap.querySelector("#pmlb-name"),opt=wrap.querySelector("#pmlb-opt");
+ nameIn.value=S.name||"";opt.checked=!!S.optIn;renderMine();
+ wrap.querySelector("#pmlb-open").onclick=function(){panel.style.display=panel.style.display==="none"?"block":"none";
+   if(panel.style.display==="block")refresh()};
+ wrap.querySelector("#pmlb-close").onclick=function(){panel.style.display="none"};
+ wrap.querySelector("#pmlb-refresh").onclick=refresh;
+ nameIn.onchange=function(){S.name=cleanName(nameIn.value);nameIn.value=S.name;
+   try{localStorage.setItem(NAMEKEY,S.name)}catch(e){}save(S);publish(false)};
+ opt.onchange=function(){S.optIn=opt.checked;save(S);publish(!opt.checked);if(opt.checked)refresh()}}
+function renderMine(){var el=wrap.querySelector("#pmlb-mine");if(!el)return;
+ el.textContent="You: "+(S.wins|0)+" wins · "+(S.points|0)+" pts · "+(S.games|0)+" games"+(S.optIn?" · on the board ✅":" · not on the board")}
+function refresh(){var list=wrap.querySelector("#pmlb-list");list.textContent="Loading community board…";
+ readBoard(function(rows){if(!rows.length){list.innerHTML="No community scores yet — be the first! Opt in above, win a game, then Refresh.";return}
+  list.innerHTML=rows.map(function(r,i){var me=r.deviceId===S.deviceId;
+   return '<div style="display:flex;justify-content:space-between;padding:7px 9px;border-radius:9px;'+(me?"background:#3a2d7a;font-weight:800":"")+'">'+
+   "<span>"+(i+1)+". "+r.name.replace(/</g,"&lt;")+(i===0?" 👑":" 🏆")+(me?" (you)":"")+"</span><span>"+r.wins+" wins · "+r.points+" pts</span></div>"}).join("")})}
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",mount);else mount();
+window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refresh};
+})();
+</script>
+</script>
+
+<!-- PopMash Support & Suggest popup v1.5.4 -->
+<style>
+.pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
+.pmf-overlay.open{display:flex}
+.pmf-sheet{background:#172033;color:#f4f6fb;width:100%;max-width:520px;max-height:92vh;overflow:auto;border-radius:20px;padding:20px;box-sizing:border-box;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+.pmf-sheet h3{margin:0 36px 8px 0;font-size:21px}
+.pmf-close{float:right;border:0;background:rgba(255,255,255,.12);color:inherit;width:34px;height:34px;border-radius:50%;font-size:17px;cursor:pointer}
+.pmf-cats{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.pmf-cat{border:1px solid rgba(255,255,255,.35);background:transparent;color:inherit;border-radius:999px;padding:9px 14px;font-weight:700;cursor:pointer;font:inherit}
+.pmf-cat[aria-pressed="true"]{background:#f5c451;color:#2a1e00;border-color:#f5c451}
+.pmf-sheet label{display:block;font-size:13px;font-weight:700;margin:12px 0 6px}
+.pmf-sheet textarea,.pmf-sheet input{width:100%;box-sizing:border-box;border:1px solid rgba(255,255,255,.3);background:rgba(255,255,255,.08);color:inherit;border-radius:12px;padding:12px;font:inherit;font-size:16px}
+.pmf-send{width:100%;border:0;border-radius:12px;padding:14px;background:#f5c451;color:#2a1e00;font-weight:900;font-size:16px;cursor:pointer;margin-top:16px;font-family:inherit}
+.pmf-send:disabled{opacity:.55;cursor:wait}
+.pmf-status{min-height:20px;font-size:14px;margin-top:10px;color:#ffd97a}
+.pmf-fallback{display:none;gap:10px;margin-top:10px;flex-wrap:wrap}
+.pmf-fallback.show{display:flex}
+.pmf-fallback button{flex:1;min-width:130px;border:1px solid rgba(255,255,255,.35);border-radius:12px;padding:12px;background:transparent;color:inherit;font-weight:800;cursor:pointer;font:inherit}
+.pmf-thanks{text-align:center;padding:18px 4px 8px}
+.pmf-thanks .pmf-big{font-size:52px;line-height:1}
+.pmf-thanks h3{margin:12px 0 8px}
+.pmf-thanks p{margin:0 0 6px;font-size:16px;line-height:1.5}
+</style>
+<div class="pmf-overlay" id="pmfOverlay" role="dialog" aria-modal="true" aria-labelledby="pmfTitle">
+ <div class="pmf-sheet" id="pmfSheet"></div>
+</div>
+<script>
+(function(){
+ var APP='PopMash Kernal Snake', VER='v1.5.4', EMAIL='popmashgames@gmail.com';
+ var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
+ var mode='support', cat='Bug', lastPayload=null;
+ function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+ function room(){try{if(typeof roomCode!=='undefined'&&roomCode)return roomCode;}catch(e){}
+  try{if(typeof online!=='undefined'&&online&&online.code)return online.code;}catch(e){}
+  try{if(typeof R!=='undefined'&&R&&R.code)return R.code;}catch(e){}
+  var el=document.getElementById('roomCodeBig')||document.getElementById('onlineRoomCode');
+  return el&&el.textContent.trim()?el.textContent.trim():'';}
+ function render(){
+  var suggest=mode==='suggest';
+  sheet.innerHTML=
+   '<button class="pmf-close" id="pmfClose" type="button" aria-label="Close">✕</button>'
+   +'<h3 id="pmfTitle">'+(suggest?'💡 Suggest a Game':'💬 Support &amp; Feedback')+'</h3>'
+   +(suggest
+     ? '<label for="pmfGame">Game</label><input id="pmfGame" type="text" placeholder="Game name">'
+       +'<label for="pmfMessage">Details</label><textarea id="pmfMessage" rows="4" placeholder="How does it play?"></textarea>'
+     : '<div class="pmf-cats" id="pmfCats">'
+       +['Bug','Idea','Help','Other'].map(function(c){var ic={Bug:'🐞',Idea:'💡',Help:'🆘',Other:'💬'}[c];return '<button class="pmf-cat" type="button" data-cat="'+c+'" aria-pressed="'+(c===cat)+'">'+ic+' '+c+'</button>';}).join('')
+       +'</div>'
+       +'<label for="pmfMessage">Message</label><textarea id="pmfMessage" rows="5" placeholder="What happened?"></textarea>')
+   +'<label for="pmfName">Name (optional)</label><input id="pmfName" type="text" autocomplete="name" placeholder="Your name">'
+   +'<label for="pmfEmail">Email (optional)</label><input id="pmfEmail" type="email" autocomplete="email" placeholder="you@example.com">'
+   +'<input id="pmfHoney" type="text" tabindex="-1" autocomplete="off" style="display:none" aria-hidden="true">'
+   +'<button class="pmf-send" id="pmfSend" type="button">Send</button>'
+   +'<div class="pmf-fallback" id="pmfFallback"><button type="button" id="pmfMail">Open email app</button><button type="button" id="pmfCopy">Copy</button></div>'
+   +'<div class="pmf-status" id="pmfStatus" role="status" aria-live="polite"></div>';
+  document.getElementById('pmfClose').addEventListener('click',close);
+  var cats=document.getElementById('pmfCats');
+  if(cats)cats.querySelectorAll('.pmf-cat').forEach(function(b){b.addEventListener('click',function(){cat=b.dataset.cat;cats.querySelectorAll('.pmf-cat').forEach(function(x){x.setAttribute('aria-pressed',x===b?'true':'false');});});});
+  document.getElementById('pmfSend').addEventListener('click',send);
+  document.getElementById('pmfMail').addEventListener('click',function(){if(lastPayload)location.href='mailto:'+EMAIL+'?subject='+encodeURIComponent(lastPayload._subject)+'&body='+encodeURIComponent(lastPayload.message);});
+  document.getElementById('pmfCopy').addEventListener('click',copyFallback);
+ }
+ function open(m){mode=m;render();ov.classList.add('open');ov.style.display='flex';sheet.scrollTop=0;if(!(window.matchMedia&&matchMedia('(pointer:coarse)').matches))setTimeout(function(){var f=document.getElementById(mode==='suggest'?'pmfGame':'pmfMessage');if(f)f.focus();},60);}
+ function close(){ov.classList.remove('open');ov.style.display='none';}
+ function thanks(){
+  sheet.innerHTML='<div class="pmf-thanks"><div class="pmf-big">🎉</div><h3>Thank you!</h3><p>'
+   +(mode==='suggest'?'Your game suggestion was sent.':'Your message was sent.')
+   +'</p><button class="pmf-send" id="pmfDone" type="button">Close</button></div>';
+  document.getElementById('pmfDone').addEventListener('click',close);
+  document.getElementById('pmfDone').focus();
+ }
+ function build(){
+  var suggest=mode==='suggest';
+  var game=suggest?document.getElementById('pmfGame').value.trim():'';
+  var msg=document.getElementById('pmfMessage').value.trim();
+  var name=document.getElementById('pmfName').value.trim();
+  var email=document.getElementById('pmfEmail').value.trim();
+  var st=document.getElementById('pmfStatus');
+  if(suggest&&!game){st.textContent='Enter a game name 🙂';document.getElementById('pmfGame').focus();return null;}
+  if(!suggest&&!msg){st.textContent='Write a quick message first 🙂';document.getElementById('pmfMessage').focus();return null;}
+  if(email&&!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){st.textContent='That email looks off — fix it or leave it blank.';document.getElementById('pmfEmail').focus();return null;}
+  var subject=suggest?'[PopMash] Game suggestion: '+game:'['+APP+' '+VER+'] '+cat;
+  var lines=[];
+  if(suggest){lines.push('Game suggestion: '+game);if(msg)lines.push('','Details:',msg);}
+  else lines.push(msg);
+  lines.push('','---','App: '+APP+' '+VER,'Type: '+(suggest?'Game suggestion':cat));
+  if(name)lines.push('Name: '+name);
+  if(email)lines.push('Reply email: '+email);
+  var rc=room();if(rc)lines.push('Room code: '+rc);
+  lines.push('Device/browser: '+navigator.userAgent);
+  lines.push('Screen: '+screen.width+'x'+screen.height+' · Language: '+(navigator.language||''));
+  lines.push('Page: '+location.href.split('?')[0]);
+  var payload={name:name||'PopMash player',message:lines.join('\n'),app:APP+' '+VER,type:suggest?'Game suggestion':cat,_subject:subject,_template:'table',_captcha:'false',_honey:document.getElementById('pmfHoney').value};
+  if(game)payload.game=game;
+  if(email){payload.email=email;payload._replyto=email;}
+  return payload;
+ }
+ function copyFallback(){
+  if(!lastPayload)return;
+  var text=lastPayload._subject+'\n\n'+lastPayload.message, st=document.getElementById('pmfStatus');
+  function done(){st.textContent='Copied ✓ Paste it into an email to '+EMAIL;}
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(text).then(done,function(){fb();});}else fb();
+  function fb(){var ta=document.createElement('textarea');ta.value=text;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){st.textContent='Copy failed — email '+EMAIL;}ta.remove();}
+ }
+ function send(){
+  var payload=build();if(!payload)return;
+  lastPayload=payload;
+  var btn=document.getElementById('pmfSend'), st=document.getElementById('pmfStatus');
+  btn.disabled=true;btn.textContent='Sending…';st.textContent='';
+  document.getElementById('pmfFallback').classList.remove('show');
+  fetch('https://formsubmit.co/ajax/'+EMAIL,{method:'POST',headers:{'Content-Type':'application/json','Accept':'application/json'},body:JSON.stringify(payload)})
+   .then(function(r){return r.json().catch(function(){return {};});})
+   .then(function(data){
+     var ok=data&&(data.success===true||data.success==='true');
+     var held=data&&/activation/i.test(String(data.message||''));
+     if(ok||held){thanks();}
+     else throw new Error((data&&data.message)||'send failed');
+   })
+   .catch(function(){
+     btn.disabled=false;btn.textContent='Send';
+     st.textContent='Could not send automatically — try again, or use email/copy below.';
+     document.getElementById('pmfFallback').classList.add('show');
+   });
+ }
+ ov.addEventListener('click',function(e){if(e.target===ov)close();});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&ov.classList.contains('open'))close();});
+ function pmfMode(t){var hint=((t.getAttribute&&((t.getAttribute('aria-label')||'')+' '+(t.getAttribute('href')||'')))||'')+' '+(t.textContent||'');
+  return (t.hasAttribute&&t.hasAttribute('data-pmf-suggest'))||/suggest/i.test(hint)?'suggest':'support';}
+ function pmfTap(e){e.preventDefault();e.stopPropagation();open(pmfMode(e.currentTarget));}
+ function bindButtons(scope){
+  (scope||document).querySelectorAll('[data-pmf-suggest],[data-support-feedback],#mSupport,a[href^="mailto:popmashgames@gmail.com"]').forEach(function(el){
+   if(el.dataset.pmfBound)return;el.dataset.pmfBound='1';
+   if(el.id==='mSupport')el.onclick=null;
+   el.addEventListener('click',pmfTap);
+  });
+ }
+ document.addEventListener('click',function(e){
+  var t=e.target.closest?e.target.closest('[data-pmf-suggest],[data-support-feedback],#mSupport,a[href^="mailto:popmashgames@gmail.com"]'):null;
+  if(!t)return;
+  e.preventDefault();e.stopPropagation();
+  open(pmfMode(t));
+ });
+ function addSuggestButtons(root){
+  (root||document).querySelectorAll('[data-support-feedback],#mSupport,a[href^="mailto:popmashgames@gmail.com"]').forEach(function(el){
+   if(el.dataset.pmfSuggestAdded)return;
+   var hint=((el.getAttribute('aria-label')||'')+' '+(el.getAttribute('href')||''))+' '+(el.textContent||'');
+   if(/suggest/i.test(hint))return;
+   var parent=el.parentElement;
+   if(parent&&parent.querySelector('[data-pmf-suggest]')){el.dataset.pmfSuggestAdded='1';return;}
+   el.dataset.pmfSuggestAdded='1';
+   var b=document.createElement('button');b.type='button';
+   b.className=el.className;b.setAttribute('data-pmf-suggest','1');b.textContent='💡 Suggest a Game';
+   if(el.getAttribute('style'))b.setAttribute('style',el.getAttribute('style'));
+   el.insertAdjacentElement('afterend',b);
+  });
+ }
+ addSuggestButtons(document);bindButtons(document);
+ if(window.MutationObserver){new MutationObserver(function(){addSuggestButtons(document);bindButtons(document);}).observe(document.body,{childList:true,subtree:true});}
+ window.PopMashFeedback={open:open};
+})();
+</script>
+
+
+<!-- PM-WELCOME-SLIDES -->
+<script>
+(function(){
+var D={"id": "popmash-snake", "name": "Kernal Snake", "slides": [["👋 Welcome to Kernal Snake", ["Guide the snake. Eat enough popcorn to win.", "🏆 Easy 30 · Medium 60 · Hard 120.","🔥 Beat Easy, Medium and Hard to unlock Extreme — faster, 1 heart, no power-ups, raw corn 5 to 14, 🏆 150."]], ["🎮 How to Play", ["Steer with the joystick, screen swipes, arrow pad, or WASD / arrow keys.", "Tap ▶ Start, get ready during the 3-second countdown, then go.", "🔒 Lock screen button for stable gameplay. Double-tap to unlock.", "📐 Screen size slider under the board and in Customize Snake — 55% to 150%. Lock it so it stays."]], ["📖 Rules", ["Popped kernal +1. 🌟 Star +2, and 2 extra popcorn appear.", "🌽 Raw corn −1 point and −1 ❤️. More raw corn appears as you grow — max 7, or 14 in Extreme.", "🍿 Eat a popcorn bag to power up: unbreakable 10sec, and you can eat raw corn. No power-ups in Extreme."]], ["⭐ Good to Know", ["Make your snake yours in the 🎨 Customize Snake tab — heads, crowns, body styles, colours and patterns.", "Tap 👋 Welcome & Rules at the bottom to see this again."]]]},KEY='pm_welcome_'+D.id+'_v1',i=0,ov=null;
+function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+function seen(){try{return localStorage.getItem(KEY)==='1'}catch(e){return false}}
+function mark(){try{localStorage.setItem(KEY,'1')}catch(e){}}
+function close(){mark();if(ov){ov.remove();ov=null}document.removeEventListener('keydown',keys)}
+function show(n){i=Math.max(0,Math.min(D.slides.length-1,n));var s=D.slides[i];
+ ov.querySelector('.pmw-kick').textContent='👋 Welcome · 🎮 How to Play · 📖 Rules';
+ ov.querySelector('.pmw-title').textContent=s[0];
+ var b=ov.querySelector('.pmw-body');b.innerHTML='';
+ s[1].forEach(function(t){var p=el('p',null,t);p.style.cssText='margin:0 0 10px;line-height:1.5;font-size:16px';b.appendChild(p)});
+ ov.querySelectorAll('.pmw-dot').forEach(function(d,j){d.style.background=j===i?'#ffd23f':'rgba(255,255,255,.3)';d.style.width=j===i?'26px':'11px'});
+ ov.querySelector('.pmw-back').style.visibility=i===0?'hidden':'visible';
+ ov.querySelector('.pmw-next').textContent=i===D.slides.length-1?'▶ Start Playing':'Next ›';
+ ov.querySelector('.pmw-count').textContent=(i+1)+' / '+D.slides.length;}
+function keys(e){if(!ov)return;if(e.key==='Escape')close();else if(e.key==='ArrowRight')next();else if(e.key==='ArrowLeft')show(i-1)}
+function next(){if(i>=D.slides.length-1)close();else show(i+1)}
+function open(){if(ov)return;
+ var old=document.getElementById('welcomeModal');if(old)old.classList.add('hidden');
+ try{localStorage.setItem('cribclash_welcome_seen_v1','1')}catch(e){}
+ ov=el('div');ov.setAttribute('role','dialog');ov.setAttribute('aria-modal','true');ov.setAttribute('aria-label','Welcome, how to play and rules');
+ ov.style.cssText='position:fixed;inset:0;z-index:99999;background:rgba(8,8,18,.82);display:flex;align-items:center;justify-content:center;padding:16px;box-sizing:border-box';
+ var card=el('div');card.style.cssText='width:min(520px,100%);max-height:92dvh;overflow-y:auto;background:#17172a;color:#fff8ec;border:2px solid #ffd23f;border-radius:22px;padding:20px;box-sizing:border-box;box-shadow:0 18px 50px rgba(0,0,0,.6);font-family:inherit;text-align:left';
+ var top=el('div');top.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:10px';
+ var kick=el('div','pmw-kick');kick.style.cssText='font-size:12px;font-weight:800;letter-spacing:.04em;opacity:.85';
+ var skip=el('button',null,'Skip ✕');skip.type='button';skip.style.cssText='background:none;border:1px solid rgba(255,255,255,.4);color:#fff8ec;border-radius:999px;padding:7px 14px;font-weight:800;cursor:pointer;font-size:14px';
+ skip.onclick=close;top.appendChild(kick);top.appendChild(skip);card.appendChild(top);
+ var title=el('h2','pmw-title');title.style.cssText='margin:14px 0 12px;font-size:26px;line-height:1.2';card.appendChild(title);
+ card.appendChild(el('div','pmw-body'));
+ var dots=el('div');dots.style.cssText='display:flex;gap:7px;justify-content:center;margin:16px 0 6px';
+ D.slides.forEach(function(s,j){var d=el('button','pmw-dot');d.type='button';d.setAttribute('aria-label','Slide '+(j+1)+': '+s[0]);d.style.cssText='height:11px;border:none;border-radius:999px;cursor:pointer;padding:0;transition:width .2s';d.onclick=function(){show(j)};dots.appendChild(d)});
+ card.appendChild(dots);
+ var count=el('div','pmw-count');count.style.cssText='text-align:center;font-size:13px;opacity:.8;margin-bottom:12px';card.appendChild(count);
+ var row=el('div');row.style.cssText='display:flex;gap:10px';
+ var back=el('button','pmw-back','‹ Back');back.type='button';back.style.cssText='flex:1;padding:14px;border-radius:14px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.08);color:#fff8ec;font-weight:800;font-size:16px;cursor:pointer';
+ back.onclick=function(){show(i-1)};
+ var nxt=el('button','pmw-next','Next ›');nxt.type='button';nxt.style.cssText='flex:2;padding:14px;border-radius:14px;border:none;background:#ffd23f;color:#231a00;font-weight:900;font-size:16px;cursor:pointer';
+ nxt.onclick=next;row.appendChild(back);row.appendChild(nxt);card.appendChild(row);
+ ov.appendChild(card);
+ ov.addEventListener('click',function(e){if(e.target===ov)close()});
+ var tx=null;card.addEventListener('touchstart',function(e){tx=e.touches[0].clientX},{passive:true});
+ card.addEventListener('touchend',function(e){if(tx==null)return;var dx=e.changedTouches[0].clientX-tx;tx=null;if(dx<-45)next();else if(dx>45)show(i-1)},{passive:true});
+ document.body.appendChild(ov);document.addEventListener('keydown',keys);show(0);nxt.focus();}
+var btn=el('button',null,'👋 Welcome & Rules');btn.type='button';
+btn.style.cssText='display:block;margin:18px auto;padding:12px 20px;border-radius:999px;border:2px solid #ffd23f;background:#17172a;color:#fff8ec;font-weight:800;font-size:15px;cursor:pointer';
+btn.onclick=open;
+function boot(){document.body.appendChild(btn);
+ var invite=/[?&#](room|invite|join)=/i.test(location.search+location.hash);
+ if(!seen()&&!invite)setTimeout(open,350);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+window.PMWelcome={open:open};
+})();
+</script>
+<!-- /PM-WELCOME-SLIDES -->
+
+<!-- PM-DONATE -->
+<style>
+#pmDonate{box-sizing:border-box;margin:16px auto 8px;padding:0;text-align:center;background:none;border:none;color:inherit;font-family:inherit;opacity:.72}
+#pmDonate *{box-sizing:border-box}
+#pmDonateBtn{appearance:none;border:1px solid rgba(128,128,128,.45);border-radius:999px;padding:5px 11px;background:transparent;color:inherit;font:inherit;font-size:12px;font-weight:700;cursor:pointer}
+#pmDonateOverlay{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:18px;background:rgba(5,5,18,.72)}
+#pmDonateOverlay.pm-open{display:flex}
+#pmDonateCard{box-sizing:border-box;width:min(430px,100%);max-height:90dvh;overflow:auto;padding:24px 20px;text-align:center;background:#1d1d33;border:2px solid rgba(255,210,63,.7);border-radius:22px;color:#fff8ec;font-family:inherit;box-shadow:0 18px 50px rgba(0,0,0,.5)}
+#pmDonateCard h2{margin:0 34px 12px;font-size:25px;line-height:1.2}
+#pmDonateCard p{margin:10px 0;line-height:1.5}
+#pmDonateCard .pm-donate-email{padding:13px 10px;border:1px dashed rgba(255,210,63,.7);border-radius:14px;background:rgba(255,210,63,.09);font-weight:900;color:#ffd23f;overflow-wrap:anywhere;user-select:all}
+#pmDonateClose{float:right;width:38px;height:38px;border:1px solid rgba(255,255,255,.35);border-radius:50%;background:rgba(255,255,255,.08);color:#fff8ec;font-size:18px;font-weight:900;cursor:pointer}
+#pmDonateCopy{width:100%;margin-top:14px;padding:14px;border:none;border-radius:14px;background:#ffd23f;color:#231a00;font:inherit;font-size:16px;font-weight:900;cursor:pointer}
+#pmDonateStatus{min-height:22px;font-size:14px;color:#b8f7c5}
+</style>
+<section id="pmDonate" aria-label="Donate to PopMash Games">
+ <button id="pmDonateBtn" type="button">❤️ Donate</button>
+</section>
+<div id="pmDonateOverlay" role="dialog" aria-modal="true" aria-labelledby="pmDonateTitle">
+ <div id="pmDonateCard">
+  <button id="pmDonateClose" type="button" aria-label="Close">✕</button>
+  <h2 id="pmDonateTitle">❤️ Donate</h2>
+  <p><strong>Thank you for your support!</strong> It helps keep these games free and supports local families in the developer&rsquo;s area.</p>
+  <p>Donations can be sent to:</p>
+  <p class="pm-donate-email">popmashgames@gmail.com</p>
+  <button id="pmDonateCopy" type="button">Copy email</button>
+  <p id="pmDonateStatus" aria-live="polite"></p>
+ </div>
+</div>
+<script>
+(function(){
+ var EMAIL='popmashgames@gmail.com';
+ var section=document.getElementById('pmDonate'),overlay=document.getElementById('pmDonateOverlay');
+ if(!section||!overlay)return;
+ function toBottom(){if(section.parentNode===document.body&&document.body.lastElementChild!==section)document.body.appendChild(section);}
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',toBottom);else toBottom();
+ setTimeout(toBottom,700);
+ function open(){overlay.classList.add('pm-open');var c=document.getElementById('pmDonateClose');if(c)c.focus();}
+ function close(){overlay.classList.remove('pm-open');var b=document.getElementById('pmDonateBtn');if(b)b.focus();}
+ document.getElementById('pmDonateBtn').addEventListener('click',open);
+ document.getElementById('pmDonateClose').addEventListener('click',close);
+ overlay.addEventListener('click',function(e){if(e.target===overlay)close();});
+ document.addEventListener('keydown',function(e){if(e.key==='Escape'&&overlay.classList.contains('pm-open'))close();});
+ document.getElementById('pmDonateCopy').addEventListener('click',function(){
+  var st=document.getElementById('pmDonateStatus');
+  function done(){st.textContent='Email copied ✓ Thank you!';}
+  function fallback(){var ta=document.createElement('textarea');ta.value=EMAIL;ta.style.position='fixed';ta.style.opacity='0';document.body.appendChild(ta);ta.select();try{document.execCommand('copy');done();}catch(e){st.textContent='Copy this email: '+EMAIL;}ta.remove();}
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(EMAIL).then(done,fallback);else fallback();
+ });
+ window.PMDonate={open:open};
+})();
+</script>
+<!-- /PM-DONATE -->
+
+<!-- PM-NARRATE -->
+<style>
+.pm-narrate-wrap{margin:10px 0 14px;text-align:left}
+.pm-narrate-btn{appearance:none;border:2px solid #ffd23f;border-radius:999px;padding:9px 20px;background:#17172a;color:#fff8ec;font:inherit;font-size:15px;font-weight:900;cursor:pointer}
+.pm-narrate-btn[aria-pressed="true"]{background:#ffd23f;color:#231a00}
+.pm-narrate-btn:active{transform:scale(.97)}
+</style>
+<script>
+(function(){
+if(window.PMNarrate)return;
+var speaking=false,activeBtn=null,queue=[],watchers=[];
+function clean(t){
+ t=(t||'')
+  .replace(/Q\s*♠\uFE0F?/g,'Queen of spades').replace(/A\s*♠\uFE0F?/g,'Ace of spades')
+  .replace(/K\s*♠\uFE0F?/g,'King of spades').replace(/J\s*♠\uFE0F?/g,'Jack of spades')
+  .replace(/♠\uFE0F?/g,' spades ').replace(/♥\uFE0F?/g,' hearts ')
+  .replace(/♦\uFE0F?/g,' diamonds ').replace(/♣\uFE0F?/g,' clubs ')
+  .replace(/(\d)\s*×\s*(\d)/g,'$1 by $2').replace(/×/g,' ')
+  .replace(/−\s*(\d)/g,'minus $1').replace(/\+\s*(\d)/g,'plus $1')
+  .replace(/⇄/g,' or ').replace(/→/g,' then ').replace(/·/g,', ')
+  .replace(/[\u{1F000}-\u{1FAFF}\u{2190}-\u{2BFF}\uFE0F\u20E3]/gu,' ')
+  .replace(/[ \t]+/g,' ');
+ t=t.split(/\n+/).map(function(l){return l.trim()}).filter(Boolean).map(function(l){
+   return /[.!?:;]$/.test(l)?l:l+'.';
+ }).join(' ');
+ return t.replace(/\s+([.,!?;:])/g,'$1').replace(/\.{2,}/g,'.').trim();
+}
+function chunks(t){
+ var parts=t.match(/[^.!?]+[.!?]+|[^.!?]+$/g)||[],out=[],cur='';
+ parts.forEach(function(p){p=p.trim();if(!p)return;
+  while(p.length>190){var cut=p.lastIndexOf(' ',190);if(cut<60)cut=190;
+   if(cur){out.push(cur);cur=''}out.push(p.slice(0,cut).trim());p=p.slice(cut).trim();}
+  if((cur+' '+p).length>190){if(cur)out.push(cur);cur=p}else cur=cur?cur+' '+p:p;
+ });
+ if(cur)out.push(cur);return out;
+}
+function pickVoice(){
+ try{
+  var vs=speechSynthesis.getVoices()||[];if(!vs.length)return null;
+  var lumina=/luminachess/i.test(document.title||'');
+  var male=/\b(daniel|george|ryan|arthur|brian|oliver|thomas|david|christopher|eric|guy|liam|noah)\b/i;
+  var best=null,bs=-1;
+  vs.forEach(function(v){
+   var lang=(v.lang||'').toLowerCase(),name=v.name||'',s=0;
+   if(lang.indexOf('en')!==0)return;
+   if(/natural|neural|online|premium|enhanced/i.test(name))s+=40;
+   if(/google/i.test(name))s+=12;
+   if(male.test(name))s+=18;
+   if(/female|zira|samantha|karen|moira|fiona|serena|aria|jenny|sonia|libby/i.test(name))s-=8;
+   if(lumina){if(lang==='en-ca'||lang==='en-us')s+=30;if(lang==='en-gb')s-=25;}
+   else{if(lang==='en-gb')s+=30;else if(lang==='en-ca')s+=16;else if(lang==='en-us')s+=10;}
+   if(s>bs){bs=s;best=v;}
+  });
+  return best;
+ }catch(e){return null}
+}
+function setBtn(on){
+ if(activeBtn){activeBtn.setAttribute('aria-pressed',on?'true':'false');
+  activeBtn.textContent=on?'⏹ Narrate':'🔊 Narrate';}
+}
+function stop(){
+ queue=[];speaking=false;
+ try{if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}
+ setBtn(false);activeBtn=null;
+ watchers.forEach(function(w){try{w.disconnect()}catch(e){}});watchers=[];
+}
+function speakNext(){
+ if(!speaking)return;
+ if(!queue.length){stop();return;}
+ var u=new SpeechSynthesisUtterance(queue.shift());
+ var v=pickVoice();if(v){u.voice=v;u.lang=v.lang;}
+ u.rate=0.98;u.pitch=1;
+ u.onend=speakNext;u.onerror=function(){if(speaking)speakNext();};
+ try{speechSynthesis.speak(u);}catch(e){stop();}
+}
+function panelText(el){
+ var c=el.cloneNode(true);
+ c.querySelectorAll('.pm-narrate-wrap,button,script,style,select,input,textarea,.pmw-dot,.pmw-count,.pmw-kick').forEach(function(n){n.remove();});
+ c.querySelectorAll('h1,h2,h3,h4,p,li,div,tr').forEach(function(n){n.appendChild(document.createTextNode('\n'));});
+ return clean(c.innerText||c.textContent||'');
+}
+function start(btn,el){
+ if(speaking){stop();return;}
+ if(!window.speechSynthesis||!window.SpeechSynthesisUtterance){
+  btn.textContent='🔊 Narrate';return;}
+ var text=panelText(el);if(!text)return;
+ queue=chunks(text);if(!queue.length)return;
+ speaking=true;activeBtn=btn;setBtn(true);
+ // Stop if the panel/sheet/welcome is closed or hidden, or the slide changes.
+ try{
+  var title0=el.querySelector&&el.querySelector('.pmw-title');
+  var titleText=title0?title0.textContent:'';
+  var mo=new MutationObserver(function(){
+   if(!document.contains(el)){stop();return;}
+   var t=el.querySelector&&el.querySelector('.pmw-title');
+   if(titleText&&t&&t.textContent!==titleText){stop();return;}
+   var n=el;
+   while(n&&n!==document.body){
+    if(n.classList&&n.classList.contains('hidden')){stop();return;}
+    if(n.style&&n.style.display==='none'){stop();return;}
+    n=n.parentElement;
+   }
+  });
+  mo.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['class','style']});
+  watchers.push(mo);
+ }catch(e){}
+ try{speechSynthesis.cancel();}catch(e){}
+ speakNext();
+}
+function addButton(el){
+ if(!el||el.querySelector(':scope > .pm-narrate-wrap, :scope > * > .pm-narrate-wrap'))return null;
+ if(el.querySelector('.pm-narrate-wrap'))return null;
+ var wrap=document.createElement('div');wrap.className='pm-narrate-wrap';
+ var btn=document.createElement('button');btn.type='button';btn.className='pm-narrate-btn';
+ btn.textContent='🔊 Narrate';btn.setAttribute('aria-pressed','false');
+ btn.setAttribute('aria-label','Narrate — hear the rules read aloud. Tap again to stop.');
+ btn.addEventListener('click',function(ev){ev.stopPropagation();start(btn,el);});
+ wrap.appendChild(btn);
+ var first=el.firstElementChild;
+ if(first&&/^H[1-4]$/.test(first.tagName)&&first.nextSibling)el.insertBefore(wrap,first.nextSibling);
+ else if(first)el.insertBefore(wrap,first);
+ else el.appendChild(wrap);
+ return btn;
+}
+function scan(){
+ ['help','rulesPanel','panel-rules','panel-how','welcomeRulesView'].forEach(function(id){
+  addButton(document.getElementById(id));
+ });
+ // Dynamic How to / Rules sheets (Konnect 4, Euker)
+ var sheet=document.getElementById('sheet');
+ if(sheet){
+  var h=sheet.querySelector('h2,h3');
+  if(h&&/how to play|rules/i.test(h.textContent||''))addButton(sheet);
+ }
+ // Welcome slides overlay (every game; LuminaChess's How to lives here)
+ document.querySelectorAll('div[aria-label="Welcome, how to play and rules"]').forEach(function(ov){
+  var card=ov.firstElementChild;if(!card||card.querySelector('.pm-narrate-wrap'))return;
+  var wrap=document.createElement('div');wrap.className='pm-narrate-wrap';
+  var btn=document.createElement('button');btn.type='button';btn.className='pm-narrate-btn';
+  btn.textContent='🔊 Narrate';btn.setAttribute('aria-pressed','false');
+  btn.setAttribute('aria-label','Narrate — hear this slide read aloud. Tap again to stop.');
+  btn.addEventListener('click',function(ev){ev.stopPropagation();start(btn,card);});
+  wrap.appendChild(btn);
+  var body=card.querySelector('.pmw-body');
+  if(body)card.insertBefore(wrap,body);else card.appendChild(wrap);
+ });
+}
+function boot(){
+ scan();
+ try{
+  var mo=new MutationObserver(function(){scan();});
+  mo.observe(document.body,{childList:true,subtree:true});
+ }catch(e){}
+ if(window.speechSynthesis&&speechSynthesis.onvoiceschanged!==undefined){
+  try{speechSynthesis.getVoices();}catch(e){}
+ }
+}
+document.addEventListener('visibilitychange',function(){if(document.hidden&&speaking)stop();});
+window.addEventListener('pagehide',function(){if(speaking)stop();});
+window.PMNarrate={stop:stop,scan:scan};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot();
+})();
+</script>
+<!-- /PM-NARRATE -->
+</body></html>
