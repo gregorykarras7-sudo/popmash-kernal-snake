@@ -292,12 +292,12 @@ h1 .kernal-icon{width:.92em;height:.92em;vertical-align:-.12em}
 <button type="button" data-pmf-suggest class="btn small gold">💡 Suggest a Game</button>
 <button type="button" data-support-feedback class="btn small ghost">💬 Support &amp; Feedback</button>
 </div>
-<p style="margin-top:10px">PopMash Kernal Snake · a <a href="https://popmash.pages.dev/?src=kernalsnake">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.5.5</span></p>
+<p style="margin-top:10px">PopMash Kernal Snake · a <a href="https://popmash.pages.dev/?src=kernalsnake">PopMash Games</a> game · free in your browser<br><span id="footVer">v1.5.6</span></p>
 </footer>
 </div>
 <script>
 'use strict';
-var APP_VERSION='v1.5.5';
+var APP_VERSION='v1.5.6';
 var $=function(id){return document.getElementById(id)};
 //CORE START (pure logic, unit-tested headless)
 var GRID=18;
@@ -1455,7 +1455,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 </script>
 </script>
 
-<!-- PopMash Support & Suggest popup v1.5.5 -->
+<!-- PopMash Support & Suggest popup v1.5.6 -->
 <style>
 .pmf-overlay{position:fixed;inset:0;background:rgba(0,0,0,.66);z-index:999999;display:none;align-items:center;justify-content:center;padding:12px;box-sizing:border-box}
 .pmf-overlay.open{display:flex}
@@ -1483,7 +1483,7 @@ window.PopMashLeaderboard={record:record,state:function(){return S},refresh:refr
 </div>
 <script>
 (function(){
- var APP='PopMash Kernal Snake', VER='v1.5.5', EMAIL='popmashgames@gmail.com';
+ var APP='PopMash Kernal Snake', VER='v1.5.6', EMAIL='popmashgames@gmail.com';
  var ov=document.getElementById('pmfOverlay'), sheet=document.getElementById('pmfSheet');
  var mode='support', cat='Bug', lastPayload=null;
  function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
@@ -1743,10 +1743,16 @@ var on=true;
 try{on=localStorage.getItem(KEY)!=='off';}catch(e){}
 function paint(){
  document.querySelectorAll('[data-master-sound-btn]').forEach(function(b){
-  b.textContent=on?'🔊 Sound: ON':'🔇 Sound: OFF';
-  b.setAttribute('aria-pressed',on?'true':'false');
-  b.title='Master sound '+(on?'ON':'OFF')+' — controls music and sound effects. Tap to turn all game sound '+(on?'off':'on')+'. Narrate still speaks when tapped.';
-  b.setAttribute('aria-label',b.title);
+  /* Only touch the DOM when something actually changes: paint() is called
+     from a MutationObserver, so unconditional textContent writes
+     retrigger the observer forever and freeze the page blank. */
+  var label=on?'🔊 Sound: ON':'🔇 Sound: OFF';
+  if(b.textContent!==label)b.textContent=label;
+  var pressed=on?'true':'false';
+  if(b.getAttribute('aria-pressed')!==pressed)b.setAttribute('aria-pressed',pressed);
+  var title='Master sound '+(on?'ON':'OFF')+' — controls music and sound effects. Tap to turn all game sound '+(on?'off':'on')+'. Narrate still speaks when tapped.';
+  if(b.title!==title)b.title=title;
+  if(b.getAttribute('aria-label')!==title)b.setAttribute('aria-label',title);
   if(!b.dataset.masterSoundBound){b.dataset.masterSoundBound='1';
    b.addEventListener('click',function(ev){ev.preventDefault();ev.stopPropagation();setOn(!on);});}
  });

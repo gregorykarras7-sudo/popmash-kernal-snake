@@ -1,4 +1,6 @@
-# PopMash Kernal Snake v1.5.5
+# PopMash Kernal Snake v1.5.6
+
+**v1.5.6:** 🩹 **Freeze fix** — the 🔊 Sound toggle repainted its label on every page change, which retriggered itself forever and could freeze the game blank on open. It now only touches the page when the label actually changes.
 
 **v1.5.5:** 🔊 **Sound: ON/OFF master toggle** on the home screen — controls music + sound effects together (overrides the separate 🎵 Music / 🔊 Effects toggles, which keep their own settings), saved on this device, default ON at a comfortable volume (music/effects turned down — was loud). 🗣️ **Narrate fixed for Android phones** — tapping 🔊 Narrate in How to play / Welcome now speaks reliably (no cancel-before-speak, on-device voice preferred, shorter chunks, tap again to stop); Narrate speaks on tap even when master Sound is OFF.
 
