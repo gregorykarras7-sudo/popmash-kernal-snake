@@ -35,7 +35,7 @@ button.pad{padding:12px 18px;font-size:20px}
 <button class="pad" data-dir="0,1" aria-label="Down">⬇️</button>
 <button class="pad" data-dir="1,0" aria-label="Right">➡️</button>
 </div>
-<div class="small">Quest: Enter VR, steer with either thumbstick or point + trigger on the arrow panels under the arena. No headset? Arrow keys / WASD, tap the arrows above, drag to look. Eat popcorn to grow — walls and your own tail end the run. · v1.6.7</div>
+<div class="small">Quest: Enter VR, steer with either thumbstick or point + trigger on the arrow panels under the arena. No headset? Arrow keys / WASD, tap the arrows above, drag to look. Eat popcorn to grow — walls and your own tail end the run. · v1.6.8</div>
 </div>
 <script type="module">
 import * as THREE from 'three';
@@ -88,7 +88,66 @@ function textPanel(text,w,h,fg){const c=document.createElement('canvas');c.width
  const x=c.getContext('2d');x.fillStyle=fg;x.textAlign='center';x.textBaseline='middle';__drawWrapped(x,text,c.width/2,c.height/2,c.width-36,c.height-10,'900',c.height*.52);
  const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
  return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true}));}
-const sign=textPanel('🍿 SNAKE VR 🐍',4.6,.72,'#bbf7d0');sign.position.set(0,3.15,-4.6);scene.add(sign);
+/* Prominent in-world thumbnail banner: drawn canvas texture, behind/above the
+   play area (z=-4.8, centre y=3.55), never added to the interactables, so it
+   cannot block controller rays or taps on the game. */
+function makeVrBanner(){
+ const c=document.createElement('canvas');c.width=1600;c.height=540;
+ const x=c.getContext('2d');
+ const rr=(a,b,w,h,r)=>{x.beginPath();if(x.roundRect)x.roundRect(a,b,w,h,r);else x.rect(a,b,w,h);};
+ const grad=x.createLinearGradient(0,0,1600,540);
+ grad.addColorStop(0,'#14532d');grad.addColorStop(.55,'#0a0c28');grad.addColorStop(1,'#422006');
+ rr(8,8,1584,524,48);x.fillStyle=grad;x.fill();
+ x.lineWidth=10;x.strokeStyle='#4ade80';x.stroke();
+ rr(30,30,1540,480,36);x.lineWidth=3;x.strokeStyle='rgba(250,204,21,.75)';x.stroke();
+ /* thumbnail panel (left) */
+ x.save();rr(52,52,500,436,32);x.clip();
+ for(let r=0;r<8;r++)for(let col=0;col<8;col++){
+  x.fillStyle=(r+col)%2?'#0b2e1f':'#14532d';
+  x.fillRect(52+col*62.5,52+r*54.5,62.5,54.5);}
+ const body=[[120,420],[182,420],[244,420],[244,366],[244,312],[306,312],[368,312],[368,258],[368,204],[430,204]];
+ x.lineCap='round';x.lineJoin='round';
+ x.beginPath();body.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));
+ x.lineWidth=46;x.strokeStyle='#16a34a';x.stroke();
+ x.beginPath();body.forEach((p,i)=>i?x.lineTo(p[0],p[1]):x.moveTo(p[0],p[1]));
+ x.lineWidth=20;x.strokeStyle='#86efac';x.stroke();
+ x.beginPath();x.arc(452,204,34,0,7);x.fillStyle='#22c55e';x.fill();
+ x.fillStyle='#ffffff';
+ x.beginPath();x.arc(462,190,10,0,7);x.fill();x.beginPath();x.arc(462,218,10,0,7);x.fill();
+ x.fillStyle='#111827';
+ x.beginPath();x.arc(466,190,5,0,7);x.fill();x.beginPath();x.arc(466,218,5,0,7);x.fill();
+ x.strokeStyle='#ef4444';x.lineWidth=6;
+ x.beginPath();x.moveTo(484,204);x.lineTo(512,204);x.stroke();
+ x.beginPath();x.moveTo(512,204);x.lineTo(526,192);x.moveTo(512,204);x.lineTo(526,216);x.stroke();
+ x.font='64px system-ui,Arial,sans-serif';x.textAlign='center';x.textBaseline='middle';
+ x.fillText('\u{1F37F}',150,140);x.fillText('\u{1F37F}',330,110);x.fillText('\u{1F33D}',470,420);
+ x.restore();
+ rr(52,52,500,436,32);x.lineWidth=6;x.strokeStyle='#4ade80';x.stroke();
+ /* PopMash branding + exact title (right) */
+ x.textAlign='left';x.textBaseline='middle';
+ x.fillStyle='#facc15';x.font='900 58px system-ui,Arial,sans-serif';
+ x.fillText('\u{1F37F} PopMash Games',600,104);
+ let fs=124;x.font='900 '+fs+'px system-ui,Arial,sans-serif';
+ while(x.measureText('Kernal Snake').width>940&&fs>40){fs-=4;x.font='900 '+fs+'px system-ui,Arial,sans-serif';}
+ x.shadowColor='#4ade80';x.shadowBlur=26;x.fillStyle='#ffffff';
+ x.fillText('Kernal Snake',596,222);x.shadowBlur=0;
+ x.fillStyle='#bbf7d0';x.font='800 52px system-ui,Arial,sans-serif';
+ x.fillText('Eat popcorn, chase golden kernals!',600,322);
+ rr(600,376,210,74,37);x.fillStyle='#4ade80';x.fill();
+ x.fillStyle='#0a0c28';x.font='900 46px system-ui,Arial,sans-serif';x.textAlign='center';
+ x.fillText('\u{1F97D} VR',705,415);
+ x.textAlign='left';x.fillStyle='#e2e8f0';x.font='700 44px system-ui,Arial,sans-serif';
+ x.fillText('Pop in. Play free.',842,415);
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;
+ t.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy());
+ const g=new THREE.Group();
+ const glow=new THREE.Mesh(new THREE.PlaneGeometry(5.62,2.02),
+  new THREE.MeshBasicMaterial({color:0x4ade80,transparent:true,opacity:.16,depthWrite:false}));
+ glow.position.z=-.03;g.add(glow);
+ const face=new THREE.Mesh(new THREE.PlaneGeometry(5.4,1.82),
+  new THREE.MeshBasicMaterial({map:t,transparent:true}));
+ g.add(face);return g;}
+const sign=makeVrBanner();sign.position.set(0,3.55,-4.8);sign.rotation.x=.1;scene.add(sign);
 const statusCanvas=document.createElement('canvas');statusCanvas.width=1400;statusCanvas.height=264;
 const statusTex=new THREE.CanvasTexture(statusCanvas);statusTex.colorSpace=THREE.SRGBColorSpace;
 const statusPanel=new THREE.Mesh(new THREE.PlaneGeometry(2.3,.4),new THREE.MeshBasicMaterial({map:statusTex,transparent:true}));
@@ -234,7 +293,7 @@ renderer.setAnimationLoop(()=>{const now=performance.now();
   else if(ev==='die'){if(window.__vrBeep)window.__vrBeep(180,.3);setStatus('💀 Game over! Score '+game.score+' · Best '+best+' — point at NEW GAME');}}
  if(foodGroup){foodGroup.rotation.z=Math.sin(now*.004)*.18;
   const s=1+Math.sin(now*.006)*.08;foodGroup.scale.setScalar(s);}
- sign.position.y=3.15+Math.sin(now*.001)*.05;renderer.render(scene,camera);});
+ sign.position.y=3.55+Math.sin(now*.001)*.05;renderer.render(scene,camera);});
 
 /* --- text fit: word-wrap + shrink so panel text never clips --- */
 function __wrapLines(x,text,maxW){const words=String(text).split(/\s+/).filter(Boolean);const lines=[];let cur='';
