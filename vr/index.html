@@ -27,6 +27,7 @@ button.pad{padding:12px 18px;font-size:20px}
 <button id="start" class="alt">▶ Start</button>
 <button id="new" class="alt">↻ New game</button>
 <a class="btn alt" href="../">← Snake</a>
+<a class="btn alt" href="https://popmash.pages.dev/vr/">🥽 VR Arcade</a>
 </div>
 <div class="row" aria-label="Direction pad">
 <button class="pad" data-dir="-1,0" aria-label="Left">⬅️</button>
@@ -34,7 +35,7 @@ button.pad{padding:12px 18px;font-size:20px}
 <button class="pad" data-dir="0,1" aria-label="Down">⬇️</button>
 <button class="pad" data-dir="1,0" aria-label="Right">➡️</button>
 </div>
-<div class="small">Quest: Enter VR, steer with either thumbstick or point + trigger on the arrow panels under the arena. No headset? Arrow keys / WASD, tap the arrows above, drag to look. Eat popcorn to grow — walls and your own tail end the run. · v1.6.6</div>
+<div class="small">Quest: Enter VR, steer with either thumbstick or point + trigger on the arrow panels under the arena. No headset? Arrow keys / WASD, tap the arrows above, drag to look. Eat popcorn to grow — walls and your own tail end the run. · v1.6.7</div>
 </div>
 <script type="module">
 import * as THREE from 'three';
@@ -45,15 +46,18 @@ function placeFood(st,rng){rng=rng||Math.random;
   if(!st.snake.some(s=>s.x===c.x&&s.y===c.y)){st.food=c;return c;}}
  st.food=null;return null;}
 function createSnake(rng){const st={snake:[{x:8,y:8},{x:7,y:8},{x:6,y:8}],
-  dir:{x:1,y:0},pending:{x:1,y:0},food:null,score:0,over:false,started:false,paused:false};
+  dir:{x:1,y:0},pending:{x:1,y:0},queue:[],food:null,score:0,over:false,started:false,paused:false};
  placeFood(st,rng);return st;}
 function setDir(st,dx,dy){if(st.over)return;
  st.started=true;st.paused=false;
- if(st.snake.length>1&&dx===-st.dir.x&&dy===-st.dir.y)return; // no reversing into yourself
- st.pending={x:dx,y:dy};}
+ const last=st.queue.length?st.queue[st.queue.length-1]:st.dir;
+ if(dx===last.x&&dy===last.y)return;
+ if(st.snake.length>1&&dx===-last.x&&dy===-last.y)return; // no reversing into yourself
+ if(st.queue.length<3)st.queue.push({x:dx,y:dy});
+ st.pending=st.queue[0]||st.dir;}
 function snakeSpeed(st){return Math.max(90,215-st.score*6);} // ms per step, speeds up as you eat
 function stepSnake(st,rng){if(st.over||!st.started||st.paused)return'move';
- st.dir=st.pending;
+ if(st.queue.length)st.dir=st.queue.shift();st.pending=st.queue[0]||st.dir;
  const head={x:st.snake[0].x+st.dir.x,y:st.snake[0].y+st.dir.y};
  if(head.x<0||head.y<0||head.x>=GRID||head.y>=GRID){st.over=true;return'die';}
  const eating=st.food&&head.x===st.food.x&&head.y===st.food.y;
@@ -64,7 +68,8 @@ function stepSnake(st,rng){if(st.over||!st.started||st.paused)return'move';
  st.snake.pop();return'move';}
 //CORE END
 const statusEl=document.getElementById('status');
-let game=null,lastStep=0,best=+(localStorage.getItem('popmash_snake_vr_best')||0);
+let game=null,lastStep=0,lastStatus='';
+window.__vrInProgress=()=>!!game&&game.started&&!game.over;best=+(localStorage.getItem('popmash_snake_vr_best')||0);
 const renderer=new THREE.WebGLRenderer({antialias:true});
 renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.setSize(innerWidth,innerHeight);renderer.xr.enabled=true;
 document.body.appendChild(renderer.domElement);
@@ -110,6 +115,9 @@ const bodyMat=new THREE.MeshStandardMaterial({color:0x16a34a,roughness:.4});
 const bellyMat=new THREE.MeshStandardMaterial({color:0x86efac,roughness:.4});
 const eyeMat=new THREE.MeshBasicMaterial({color:0xffffff});
 const pupilMat=new THREE.MeshBasicMaterial({color:0x111827});
+const eyeGeo=new THREE.SphereGeometry(CELL*.16,10,8),pupilGeo=new THREE.SphereGeometry(CELL*.08,8,6);
+const puffGeos=[.3,.26,.26,.24,.24].map(rr=>new THREE.SphereGeometry(CELL*rr,12,10));
+const kernelGeo=new THREE.SphereGeometry(CELL*.2,12,10);
 const creamMat=new THREE.MeshStandardMaterial({color:0xfff7dd,roughness:.5});
 const goldMat=new THREE.MeshStandardMaterial({color:0xffb703,roughness:.45});
 const cellPos=(x,y)=>[(x-(GRID-1)/2)*CELL,((GRID-1)/2-y)*CELL];
@@ -119,20 +127,21 @@ function sync(){while(dyn.children.length)dyn.remove(dyn.children[0]);foodGroup=
   const m=new THREE.Mesh(i===0?headGeo:bodyGeo,i===0?headMat:(i%2?bodyMat:bellyMat));
   m.position.set(px,py,.055);dyn.add(m);
   if(i===0)for(const side of[-1,1]){
-   const eye=new THREE.Mesh(new THREE.SphereGeometry(CELL*.16,10,8),eyeMat);
+   const eye=new THREE.Mesh(eyeGeo,eyeMat);
    eye.position.set(px+side*CELL*.22,py+CELL*.2,.055+CELL*.42);dyn.add(eye);
-   const pupil=new THREE.Mesh(new THREE.SphereGeometry(CELL*.08,8,6),pupilMat);
+   const pupil=new THREE.Mesh(pupilGeo,pupilMat);
    pupil.position.set(px+side*CELL*.22,py+CELL*.2,.055+CELL*.55);dyn.add(pupil);}});
  if(game.food){foodGroup=new THREE.Group();const[px,py]=cellPos(game.food.x,game.food.y);
   const puff=[[0,.16,.3],[-.2,0,.26],[.2,0,.26],[-.1,-.16,.24],[.12,-.15,.24]];
-  for(const[ox,oy,rr]of puff){const s=new THREE.Mesh(new THREE.SphereGeometry(CELL*rr,12,10),creamMat);
-   s.position.set(ox*CELL,oy*CELL,.02);foodGroup.add(s);}
-  const kernel=new THREE.Mesh(new THREE.SphereGeometry(CELL*.2,12,10),goldMat);
+  puff.forEach(([ox,oy],i)=>{const s=new THREE.Mesh(puffGeos[i],creamMat);
+   s.position.set(ox*CELL,oy*CELL,.02);foodGroup.add(s);});
+  const kernel=new THREE.Mesh(kernelGeo,goldMat);
   kernel.position.z=-.01;foodGroup.add(kernel);
   foodGroup.position.set(px,py,.075);dyn.add(foodGroup);}}
 function scoreLine(){return'🍿 Score '+game.score+' · Length '+game.snake.length+' · Best '+best;}
-function steer(dx,dy){if(!game||game.over)return;setDir(game,dx,dy);
- if(!game.over)setStatus(scoreLine());}
+function steer(dx,dy){if(!game||game.over)return;const was=game.started;
+ setDir(game,dx,dy);
+ const line=scoreLine();if(!was||line!==lastStatus){lastStatus=line;setStatus(line);}}
 function startGame(){if(game.over){reset();}
  game.started=true;game.paused=false;lastStep=performance.now();setStatus(scoreLine());}
 function togglePause(){if(!game.started||game.over)return;
@@ -158,15 +167,16 @@ const raycaster=new THREE.Raycaster(),tempM=new THREE.Matrix4();
 function rayFrom(ctl){tempM.identity().extractRotation(ctl.matrixWorld);
  return new THREE.Ray(new THREE.Vector3().setFromMatrixPosition(ctl.matrixWorld),
   new THREE.Vector3(0,0,-1).applyMatrix4(tempM));}
-function pick(ray){raycaster.ray.copy(ray);
+function pick(ray){if(window.__vrPanelBlocks&&window.__vrPanelBlocks(ray))return;
+ raycaster.ray.copy(ray);
  const hit=raycaster.intersectObjects(interactables,false)[0];
  if(hit&&hit.object.userData.action)hit.object.userData.action();}
 const controllers=[];
 [0,1].forEach(i=>{const ctl=renderer.xr.getController(i);
- const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-4)]),
+ const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0,0,0),new THREE.Vector3(0,0,-1)]),
   new THREE.LineBasicMaterial({color:0xfacc15}));ctl.add(line);
  const dot=new THREE.Mesh(new THREE.SphereGeometry(.012,10,8),new THREE.MeshBasicMaterial({color:0xfacc15}));
- dot.position.z=-.05;ctl.add(dot);
+ dot.position.z=-.05;ctl.add(dot);ctl.userData.line=line;line.scale.z=4;
  ctl.addEventListener('selectstart',()=>pick(rayFrom(ctl)));
  rig.add(ctl);controllers.push(ctl);});
 let stickCool=0;
@@ -177,9 +187,14 @@ function pollThumbsticks(now){const session=renderer.xr.getSession();
   if(Math.abs(ax)<.6&&Math.abs(ay)<.6)continue;
   if(Math.abs(ax)>Math.abs(ay))steer(ax>0?1:-1,0);else steer(0,ay>0?1:-1);
   stickCool=now+180;return;}}
-let drag=null,moved=0,yaw=0,pitch=-.05;
+let drag=null,moved=0,yaw=0,pitch=-.05;window.__vrResetLook=()=>{yaw=0;pitch=-.05;};
 addEventListener('pointerdown',e=>{if(e.target.closest('#ui'))return;drag=[e.clientX,e.clientY];moved=0;});
-addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag[0],dy=e.clientY-drag[1];
+addEventListener('pointermove',e=>{if(!drag){if(!renderer.xr.isPresenting&&!e.target.closest('#ui')){
+   const m=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
+   raycaster.setFromCamera(m,camera);
+   const hit=raycaster.intersectObjects(interactables,false)[0];
+   setHover(hit?hit.object:null);}return;}
+ const dx=e.clientX-drag[0],dy=e.clientY-drag[1];
  moved+=Math.abs(dx)+Math.abs(dy);yaw=Math.max(-.9,Math.min(.9,yaw-dx*.004));
  pitch=Math.max(-.8,Math.min(.4,pitch-dy*.004));drag=[e.clientX,e.clientY];});
 addEventListener('pointerup',e=>{const wasDrag=moved>8;drag=null;
@@ -192,10 +207,12 @@ addEventListener('keydown',e=>{const k=e.key.toLowerCase();
  else if(k===' '||k==='p'){e.preventDefault();game.started&&!game.over?togglePause():startGame();}});
 document.querySelectorAll('[data-dir]').forEach(b=>b.onclick=()=>{
  const[dx,dy]=b.dataset.dir.split(',').map(Number);steer(dx,dy);});
-document.getElementById('start').onclick=()=>startGame();
+document.getElementById('start').onclick=()=>{game.started&&!game.over?togglePause():startGame();};
 document.getElementById('new').onclick=()=>reset();
 const enterBtn=document.getElementById('enter');
-if(navigator.xr){navigator.xr.isSessionSupported('immersive-vr').then(ok=>{enterBtn.disabled=!ok;}).catch(()=>{});}
+if(navigator.xr){navigator.xr.isSessionSupported('immersive-vr').then(ok=>{enterBtn.disabled=!ok;
+ if(!ok)enterBtn.textContent='🥽 VR not supported here';}).catch(()=>{enterBtn.textContent='🥽 VR not supported here';});}
+else enterBtn.textContent='🥽 VR not supported here';
 enterBtn.onclick=async()=>{try{const s=await navigator.xr.requestSession('immersive-vr',{optionalFeatures:['local-floor','bounded-floor']});
  await renderer.xr.setSession(s);document.getElementById('ui').style.display='none';
  s.addEventListener('end',()=>{document.getElementById('ui').style.display='flex';});}
@@ -207,13 +224,14 @@ renderer.setAnimationLoop(()=>{const now=performance.now();
  else{let found=null;
   for(const ctl of controllers){raycaster.ray.copy(rayFrom(ctl));
    const hit=raycaster.intersectObjects(interactables,false)[0];
-   if(hit){found=hit.object;break;}}
+   ctl.userData.line.scale.z=hit?hit.distance:4;
+   if(hit&&!found)found=hit.object;}
   setHover(found);pollThumbsticks(now);}
  if(game.started&&!game.over&&!game.paused&&now-lastStep>=snakeSpeed(game)){
   lastStep=now;const ev=stepSnake(game);sync();
-  if(ev==='eat'){if(game.score>best){best=game.score;localStorage.setItem('popmash_snake_vr_best',best);}
+  if(ev==='eat'){if(window.__vrBeep)window.__vrBeep(880,.1);if(game.score>best){best=game.score;localStorage.setItem('popmash_snake_vr_best',best);}
    setStatus(scoreLine()+' · Yum! Faster now ⚡');}
-  else if(ev==='die')setStatus('💀 Game over! Score '+game.score+' · Best '+best+' — point at NEW GAME');}
+  else if(ev==='die'){if(window.__vrBeep)window.__vrBeep(180,.3);setStatus('💀 Game over! Score '+game.score+' · Best '+best+' — point at NEW GAME');}}
  if(foodGroup){foodGroup.rotation.z=Math.sin(now*.004)*.18;
   const s=1+Math.sin(now*.006)*.08;foodGroup.scale.setScalar(s);}
  sign.position.y=3.15+Math.sin(now*.001)*.05;renderer.render(scene,camera);});
@@ -296,7 +314,7 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
  const pN=makePanel('Narrator',()=>setNarr(!narrOn),-1.85,.55);
  const pV=makePanel('Voice',()=>setVoice(!voiceOn),1.85,-.55);
  try{if(typeof interact!=='undefined')interact.push(pN,pV);}catch(e){}
- try{if(typeof interactives!=='undefined')interactives.push(pN,pV);}catch(e){}
+ try{if(typeof interactables!=='undefined')interactables.push(pN,pV);}catch(e){}
  
  const ui=document.getElementById('ui');
  const row=document.createElement('div');row.className='row';
@@ -330,39 +348,54 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
  let menuOpen=localStorage.getItem(MK)==='1';
  let loco=localStorage.getItem(LK)||'smooth'; // smooth|fly|teleport
  let soundOn=localStorage.getItem(SK)!=='0';
+ window.__vrSoundOn=soundOn;let __ac=null;
+ window.__vrBeep=(freq,dur)=>{if(!window.__vrSoundOn)return;
+  try{__ac=__ac||new (window.AudioContext||window.webkitAudioContext)();
+   if(__ac.state==='suspended')__ac.resume();
+   const o=__ac.createOscillator(),g=__ac.createGain();
+   o.type='sine';o.frequency.value=freq||660;
+   g.gain.setValueAtTime(.12,__ac.currentTime);
+   g.gain.exponentialRampToValueAtTime(.001,__ac.currentTime+(dur||.12));
+   o.connect(g);g.connect(__ac.destination);o.start();o.stop(__ac.currentTime+(dur||.12));}catch(e){}};
  let panelH=+(localStorage.getItem(SK+'-ph')||0),panelD=+(localStorage.getItem(SK+'-pd')||0);
  function applyPanel(){menu.position.y=1.75+panelH;menu.position.z=-1.8-panelD;
   tut.position.y=1.85+panelH;tut.position.z=-2.1-panelD;
   try{if(typeof gpanel!=='undefined'){gpanel.position.y=1.8+panelH;gpanel.position.z=-2.7-panelD;
    gframe.position.y=1.8+panelH;gframe.position.z=-2.74-panelD;}}catch(e){}
   localStorage.setItem(SK+'-ph',panelH);localStorage.setItem(SK+'-pd',panelD);}
- function recenter(){rig.position.copy(rig0);rig.rotation.set(0,0,0);
+ function recenter(){try{const f=camera.getWorldDirection(new THREE.Vector3());
+   const yaw=Math.atan2(-f.x,-f.z);rig.rotation.y-=yaw;rig.updateMatrixWorld(true);
+   const cp=camera.getWorldPosition(new THREE.Vector3());
+   rig.position.x+=rig0.x-cp.x;rig.position.z+=rig0.z-cp.z;rig.position.y=rig0.y;
+  }catch(e){rig.position.copy(rig0);rig.rotation.set(0,0,0);}
+  if(window.__vrResetLook)window.__vrResetLook();
   try{const s=renderer.xr.getSession();if(s)for(const src of s.inputSources)
    if(src.gamepad&&src.gamepad.hapticActuators&&src.gamepad.hapticActuators[0])
     src.gamepad.hapticActuators[0].pulse(.7,120);}catch(e){}
   if(window.__vrSay)window.__vrSay('Recentered — facing the game.');}
  window.__vrRecenter=recenter;
  let exitArmed=false;
- function inProgress(){try{if(typeof phase!=='undefined')return phase!=='idle'&&phase!=='over';}catch(e){}
-  try{if(typeof state!=='undefined')return state==='playing'||state==='paused';}catch(e){}
-  try{if(typeof curGame!=='undefined')return !!curGame;}catch(e){}return false;}
- async function exitVR(){if(inProgress()&&!exitArmed){exitArmed=true;drawMenu();
+ function inProgress(){try{if(window.__vrInProgress)return !!window.__vrInProgress();}catch(e){}
+  try{if(typeof phase!=='undefined')return phase!=='idle'&&phase!=='over';}catch(e){}return false;}
+ async function exitVR(){if(inProgress()&&!exitArmed){exitArmed=true;drawMenu();setTimeout(()=>{if(exitArmed){exitArmed=false;drawMenu();}},5000);
    if(window.__vrSay)window.__vrSay('Game in progress. Tap Exit again to leave.');return;}
   try{const s=renderer.xr.getSession&&renderer.xr.getSession();
    if(s)await s.end();}catch(e){}
   location.href='https://popmash.pages.dev/vr/';}
  window.__vrExit=exitVR;
- let openCat=localStorage.getItem(MK+'-cat')||'Play';
+ let openCat=localStorage.getItem(MK+'-cat')||'▶ Play';
+ if(openCat==='Play')openCat='▶ Play';
  const rig0=rig.position.clone();
  // tuck scattered narrator/voice panels into the menu
  scene.traverse(o=>{if(o.isMesh&&o.geometry&&o.geometry.parameters&&
-   Math.abs(o.geometry.parameters.width-.95)<.01&&Math.abs(o.geometry.parameters.height-.22)<.01)o.visible=false;});
+   Math.abs(o.geometry.parameters.width-.95)<.01&&Math.abs(o.geometry.parameters.height-.22)<.01){o.visible=false;
+   for(const arr of[typeof interact!=='undefined'?interact:null,typeof interactables!=='undefined'?interactables:null])
+    if(arr){const i=arr.indexOf(o);if(i>=0)arr.splice(i,1);}}});
  function domBtn(txt){return [...document.querySelectorAll('#ui button')]
    .find(b=>b.textContent.includes(txt));}
  function narrState(){const b=domBtn('Narrator');return b&&b.textContent.includes('ON');}
  function voiceState(){const b=domBtn('Voice');return b&&b.textContent.includes('ON');}
- function playAction(){const b=document.getElementById('new')||document.getElementById('action')||
-   document.getElementById('start')||document.getElementById('play');if(b)b.click();}
+ function playAction(){const b=document.getElementById('start')||document.getElementById('new');if(b)b.click();}
  // menu canvas
  const mc=document.createElement('canvas');mc.width=900;mc.height=1720;
  const mtex=new THREE.CanvasTexture(mc);mtex.colorSpace=THREE.SRGBColorSpace;
@@ -401,8 +434,9 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
       ['   ◀ Closer',()=>{panelD=Math.max(-.8,panelD-.1);applyPanel();drawMenu();}],
       ['   ▶ Farther',()=>{panelD=Math.min(1.2,panelD+.1);applyPanel();drawMenu();}],
       ['⌂ Reset panel height/distance',()=>{panelH=0;panelD=0;applyPanel();drawMenu();}],
-      ['🔊 Sound: '+(soundOn?'ON':'OFF'),()=>{soundOn=!soundOn;
+      ['🔊 Sound: '+(soundOn?'ON':'OFF'),()=>{soundOn=!soundOn;window.__vrSoundOn=soundOn;
         localStorage.setItem(SK,soundOn?'1':'0');
+        if(soundOn&&window.__vrBeep)window.__vrBeep(880,.1);
         try{if(typeof AC!=='undefined'&&AC){soundOn?AC.resume():AC.suspend();}}catch(e){}
         drawMenu();}]],
     '🎤 Voice':[
@@ -422,7 +456,7 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
  function setMenu(on){menuOpen=on;menu.visible=on;localStorage.setItem(MK,on?'1':'0');
    if(on)drawMenu();}
  // tutorial / welcome panel
- const STEPS=[["\ud83d\udc4b Welcome!", "Eat popcorn to grow. Do not hit the walls or yourself. The status panel always tells you what to do next."], ["\ud83c\udfae Controls", "Point your controller ray at cards, squares or buttons and pull the trigger to tap them. You stay in one comfortable spot for this game \u2014 no forced motion."], ["\ud83c\udf7f Menu", "Squeeze the grip, or press Y / B, to open the menu. Play, Settings, Voice and Help expand and collapse. The Quest Meta button is system-reserved: hold it to recenter in the system. In here, use 🎯 Recenter in Settings, or hold a thumbstick click for 1 second."], ["\ud83c\udfa4 Voice + Narrator", "Turn Narrator and Voice commands on or off in the Voice menu \u2014 remembered on this device. Say: up, down, left, right, start, or pause. Ordinary speech is ignored."], ["\u2714 Ready", "Tap Done to play. Reopen this tutorial any time from Help in the menu."]];
+ const STEPS=[["\ud83d\udc4b Welcome!", "Eat popcorn to grow. Do not hit the walls or yourself. The status panel always tells you what to do next."], ["\ud83c\udfae Controls", "Point your controller ray and pull the trigger to tap. You stay in one comfortable spot for this game \u2014 no forced motion."], ["\ud83c\udf7f Menu", "Squeeze the grip, or press Y / B, to open the menu. Play, Settings, Voice and Help expand and collapse. The Quest Meta button is system-reserved: hold it to recenter in the system. In here, use 🎯 Recenter in Settings, or hold a thumbstick click for 1 second."], ["\ud83c\udfa4 Voice + Narrator", "Turn Narrator and Voice commands on or off in the Voice menu \u2014 remembered on this device. Say: up, down, left, right, start, or pause. Ordinary speech is ignored."], ["\u2714 Ready", "Tap Done to play. Reopen this tutorial any time from Help in the menu."]];
  const tc=document.createElement('canvas');tc.width=1100;tc.height=760;
  const ttex=new THREE.CanvasTexture(tc);ttex.colorSpace=THREE.SRGBColorSpace;
  const tut=new THREE.Mesh(new THREE.PlaneGeometry(1.7,1.17),
@@ -453,6 +487,23 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
    if(window.__vrSay)window.__vrSay(STEPS[step][0]+'. '+STEPS[step][1]);}
  function endTut(){tut.visible=false;localStorage.setItem(TK,'1');}
  window.__vrTutorial=()=>showTut(0);
+ function panelHit(ray){const targets=[];if(menu.visible)targets.push(menu);if(tut.visible)targets.push(tut);
+   if(!targets.length)return null;
+   const rc=new THREE.Raycaster(ray.origin,ray.direction);
+   return rc.intersectObjects(targets,false)[0]||null;}
+ window.__vrPanelBlocks=ray=>!!panelHit(ray);
+ let __pd=null;
+ addEventListener('pointerdown',e=>{__pd=[e.clientX,e.clientY];},true);
+ addEventListener('pointerup',e=>{if(renderer.xr.isPresenting||e.target.closest('#ui'))return;
+   if(__pd&&Math.hypot(e.clientX-__pd[0],e.clientY-__pd[1])>8)return;
+   const m=new THREE.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
+   const rc=new THREE.Raycaster();rc.setFromCamera(m,camera);
+   const hit=panelHit(rc.ray);if(!hit||!hit.uv)return;
+   e.stopImmediatePropagation();
+   const isMenu=hit.object===menu;
+   const px=hit.uv.x*(isMenu?900:1100),py=(1-hit.uv.y)*(isMenu?1720:760);
+   const b=(isMenu?hits:thits).find(h=>px>=h.x&&px<=h.x+h.w&&py>=h.y&&py<=h.y+h.h);
+   if(b)b.fn();},true);
  window.__vrMenu=()=>setMenu(!menuOpen);
  applyPanel();if(localStorage.getItem(TK)!=='1')showTut(0);
  drawMenu();
@@ -485,8 +536,7 @@ function __fitLine(x,text,maxW,weight,fs){x.font=weight+' '+fs+'px system-ui';
                    !!(gp.buttons[5]&&gp.buttons[5].pressed);
      if(menuBtn&&!prevBtn[key])setMenu(!menuOpen);
      prevBtn[key]=menuBtn;
-     const holdBtn=!!(gp.buttons[3]&&gp.buttons[3].pressed)||
-                   !!(gp.buttons[5]&&gp.buttons[5].pressed);
+     const holdBtn=!!(gp.buttons[3]&&gp.buttons[3].pressed);
      if(holdBtn){if(!holdStart[key])holdStart[key]=Date.now();
        else if(Date.now()-holdStart[key]>1000){holdStart[key]=Date.now()+99999;recenter();}}
      else holdStart[key]=0;
